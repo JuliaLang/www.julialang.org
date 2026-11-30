@@ -248,7 +248,7 @@ We're currently testing a prerelease for Julia v{{upcoming_release_short}}, an u
     <tr>
       <td> Windows <a href="/downloads/platform/#windows">[help]</a></td>
       <td> <a href="https://julialang-s3.julialang.org/bin/winnt/x64/{{upcoming_release_short}}/julia-{{upcoming_release}}-win64.exe">installer</a>, <a href="https://julialang-s3.julialang.org/bin/winnt/x64/{{upcoming_release_short}}/julia-{{upcoming_release}}-win64.zip">portable</a> </td>
-      <td> <a href="https://julialang-s3.julialang.org/bin/winnt/x86/{{upcoming_release_short}}/julia-{{upcoming_release}}-win32.exe">installer</a>,  <a href="https://julialang-s3.julialang.org/bin/winnt/x86/{{upcoming_release_short}}/julia-{{upcoming_release}}-win32.zip">portable</a> </td>
+      <td> </td>
     </tr>
     <tr>
       <td> macOS (Intel x86) <a href="/downloads/platform/#macos">[help]</a></td>
