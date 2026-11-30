@@ -33,7 +33,7 @@
 </url>
 <url>
     <loc>https://julialang.org/downloads/manual-downloads/index.html</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
 </url>
@@ -1071,7 +1071,7 @@
 </url>
 <url>
     <loc>https://julialang.org/blog/index.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
 </url>
@@ -1383,7 +1383,7 @@
 </url>
 <url>
     <loc>https://julialang.org/downloads/oldreleases/index.html</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
 </url>
