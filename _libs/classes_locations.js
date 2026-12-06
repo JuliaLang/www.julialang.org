@@ -14,7 +14,7 @@ const classes_locations = [
     { name: "The George Washington University", lat: 38.8997, lon: -77.0486, section: "active" },
     { name: "Imperial College London", lat: 51.4988, lon: -0.1749, section: "active" },
     { name: "Johns Hopkins University", lat: 39.3299, lon: -76.6205, section: "active" },
-    { name: "Johoku Junior and Senior High School", lat: 35.7553, lon: 139.6876, section: "active" },
+    { name: "Johoku Junior and Senior High School", lat: 35.7563, lon: 139.6790, section: "active" },
     { name: "Kathmandu University", lat: 27.6195, lon: 85.5386, section: "active" },
     { name: "Korea Advanced Institute of Science and Technology (KAIST)", lat: 36.3741, lon: 127.3654, section: "active" },
     { name: "Lund University", lat: 55.7047, lon: 13.1910, section: "active" },
