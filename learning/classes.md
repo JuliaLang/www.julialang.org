@@ -45,6 +45,8 @@ _Courses currently being offered or offered regularly since 2020._
     * [M3M6 Applied Complex Analysis](https://github.com/dlfivefifty/M3M6AppliedComplexAnalysis) ([Sheehan Olver](https://github.com/dlfivefifty)), 2020
 * Johns Hopkins University
     * [EN560.630](https://github.com/cristophermoen/StructuralDynamics), Structural Dynamics (Prof. Cristopher D. Moen), Spring 2020, Fall 2021
+* [Johoku Junior and Senior High School](https://www.johoku.ac.jp/), Tokyo, Japan
+    * [High School Mathematics and Julia](https://github.com/shimizudan/20260824summer), five-day summer seminar for grades 9–10 using Julia on Google Colab (Dan Shimizu), 2025, 2026, in Japanese ([JuliaCon Local Japan 2026 slides](https://shimizudan.github.io/20260824summer/juliacon2026/slides15_en.pdf))
 * Kathmandu University
     * [AICC202 Introduction to Data Science](https://github.com/rojesh-shikhrakar/KU-AICC202-Intro-to-Data-Science), Foundational Data Science Course (Rojesh Man Shikhrakar), Spring 2023
 * Korea Advanced Institute of Science and Technology (KAIST)
