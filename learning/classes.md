@@ -104,7 +104,8 @@ _Courses currently being offered or offered regularly since 2020._
 * Technical University of Delft (TU Delft)
     * [EE4375](https://github.com/ziolai/finite_element_electrical_engineering), Finite Element Methods for Electrical Engineering Applications (Prof. D. Lahaye)
 * Technical University of Munich (TUM)
-    * CITHN2006, Numerical Linear Algebra for Computational Science and Information Engineering (Dr. [Nicolas Venkovic](https://venkovic.github.io)), Winter 2024-2025, Summer 2025
+    * CITHN1008, [Numerical Programming](https://venkovic.github.io/NumProg) (Dr. [Nicolas Venkovic](https://venkovic.github.io)), Since Summer 2026.
+    * CITHN2006, [Numerical Linear Algebra for Computational Science and Information Engineering](https://venkovic.github.io/NLA-for-CS-and-IE) (Dr. [Nicolas Venkovic](https://venkovic.github.io)), Since Winter 2024-2025.
 * TH Köln (University of Applied Sciences), Institute of Automotive Engineering
     * Introduction to Scientific Computing (Prof. Georg Engelmann), since Fall 2023
     * Numerical Methods in Engineering (Prof. Georg Engelmann), since Spring 2023
