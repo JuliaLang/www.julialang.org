@@ -177,6 +177,27 @@ To see the effect, we ran the tasks from [Julia-TTFX-Snippets](https://github.co
 
 Over the 25 tasks whose first call takes at least 0.1 s, the first call on the second run takes on average (geometric mean) 35% of the time it takes without the cache, while populating the cache on the first run costs about 3%. Load times are unchanged, since package loading mostly does not go through the JIT. After running the whole suite of 38 tasks, the cache takes up 25 MiB.
 
+### Faster startup with a new system image format
+*Sam Schweigel*
+
+The system image contains everything that is available when Julia starts: `Base`, the compiler, some of the standard libraries, and their compiled code. A large part of it is a snapshot of the heap, about 130 MiB of Julia objects that point to each other. Since the image could end up anywhere in memory, every one of those pointers had to be patched when the image was loaded. This touched almost every page of the image, so it took most of the startup time, and it gave every Julia process its own private copy of the heap.
+
+In Julia 1.14 the system image has a preferred address, and the pointers within it are stored as they should be when the image is loaded there. When that address is free, which is the normal case, only the few pointers that lead out of the image need to be patched, and the objects that are written to during startup are grouped together at the start of the heap. The rest of the image is mapped straight from the file, read from disk only if it is used, and shared between all Julia processes on the machine. If the address is taken, the pointers are patched as before, which is still faster than in 1.13.
+
+The table below shows the time to run `julia --startup-file=no -e ''` (median of 60 runs), and the memory that is private to an idle Julia process, that is, memory that cannot be shared with other processes running the same Julia (private dirty memory on Linux, the memory footprint on macOS and the private working set on Windows).
+
+@@center-table
+| | Startup, 1.13 | Startup, 1.14 | Private memory, 1.13 | Private memory, 1.14 |
+| --- | ---: | ---: | ---: | ---: |
+| Linux (Intel Core Ultra 7 270K Plus) | 77 ms | 16 ms | 101 MiB | 14 MiB |
+| macOS (Apple M4 Pro) | 62 ms | 18 ms | 152 MiB | 16 MiB |
+| Windows (Intel Core i9-14900HX) | 110 ms | 31 ms | 98 MiB | 13 MiB |
+@@
+
+Julia starts 3 to 5 times faster, and each additional Julia process needs about 15 MiB of memory of its own instead of 100 to 150 MiB, which adds up on machines that run many Julia processes, like a `Distributed` cluster or a CI server.
+
+The heap part of the system image now lives in its own file, `lib/julia/sys.ji`, next to the compiled code in `sys.so` (`sys.dylib`, `sys.dll`), and the two have to be kept in the same directory.
+
 
 ## New syntax features
 
@@ -369,12 +390,12 @@ outer([1, 2, 3])
  [2] checkbounds(A::Vector{Int64}, I::Int64)
    @ Base essentials.jl:391 [inlined]
  [3] getindex(A::Vector{Int64}, i::Int64)
-   @ Base essentials.jl:1065 [inlined]
+   @ Base essentials.jl:1075 [inlined]
  [4] inner(x::Vector{Int64}, y::Int64)
-   @ Main script.jl:1 [inlined]
+   @ Main script.jl:1:23 [inlined]
 ```
 
-Errors raised during package loading no longer show the internals of the code loading machinery.
+The `:23` is the column, which [JuliaLowering](#julialowering) adds to stack traces.
 
 ## New library features
 
@@ -401,9 +422,72 @@ Errors raised during package loading no longer show the internals of the code lo
 ## JuliaLowering
 *Em Chu*, *Claire Foster*
 
-THE DEFAULT MIGHT CHANGE
+Lowering is the step between parsing and compilation: it expands macros, resolves which scope every variable belongs to, and rewrites syntax like loops, closures and keyword arguments into the simple intermediate representation that the compiler works on. Since the first version of Julia this has been done by a program written in Scheme (flisp). In Julia 1.14 it is done by JuliaLowering, a new implementation written in Julia. Together with JuliaSyntax, the default parser since Julia 1.10, this means that the whole path from source text to lowered code is now written in Julia.
 
-JuliaLowering, the new lowering pass written in Julia, now ships compiled into Julia. The old flisp lowering is still the default; JuliaLowering can be enabled with `JULIA_USE_FLISP_LOWERING=false`.
+JuliaLowering is meant to behave like the old implementation, so existing code and macros work as before. If you run into a difference, please [open an issue](https://github.com/JuliaLang/julia/issues). The old implementation can still be selected by setting the environment variable `JULIA_USE_FLISP_LOWERING=1`.
+
+### Lowering errors point at the code
+
+JuliaLowering knows which piece of source text every expression comes from, so an error found during lowering shows the code that caused it. Here a `break` ends up inside a `do` block, which is a function of its own, and no longer inside the loop:
+
+```julia
+function count_until_negative(rows)
+    n = 0
+    for row in rows
+        foreach(row) do x
+            x < 0 && break
+            n += 1
+        end
+    end
+    return n
+end
+```
+
+```
+# Julia 1.13
+ERROR: LoadError: syntax: break or continue outside loop
+Stacktrace:
+ [1] top-level scope
+   @ script.jl:1
+
+# Julia 1.14
+ERROR: LoadError: syntax: `break` must be used inside a `while`, `for` loop, or `@label` block
+@ script.jl:5
+    for row in rows
+        foreach(row) do x
+            x < 0 && break
+#                    └───┘
+            n += 1
+        end
+```
+
+Julia 1.13 only reports the line where the function starts, however long the function is.
+
+### Column numbers in stack traces
+
+The same source information is kept in the compiled code, so stack traces now show the column as well as the line. This helps when a line contains several calls that could have thrown:
+
+```julia
+rate(a, b, c, d) = div(a, b) + div(c, d)
+rate(10, 2, 7, 0)
+```
+
+```
+ERROR: LoadError: DivideError: integer division error
+Stacktrace:
+ [1] div(x::Int64, y::Int64)
+   @ Base int.jl:359 [inlined]
+ [2] rate(a::Int64, b::Int64, c::Int64, d::Int64)
+   @ Main script.jl:1:32
+ [3] top-level scope
+   @ script.jl:2:1
+```
+
+Column 32 of line 1 is the second `div`.
+
+### What comes next
+
+JuliaLowering also keeps track of which macro expansion every piece of code comes from. This is the groundwork for a new kind of macro, planned for a future release, that is hygienic without `esc`, and whose expansions keep pointing back at the code that was passed to the macro. It also gives tools like language servers, linters and debuggers a precise map between source code and what the compiler sees.
 
 ## JuliaC/trim
 *Gabriel Baraldi*, *Cody Tapscott*
