@@ -8,7 +8,7 @@ rss_pubdate = Date(2026, 10, 17)
 rss = """Highlights of the Julia 1.14 release."""
 +++
 
-Julia version 1.14 has been released. Many signficant improvements that have been worked on for a long time managed to land in this release.  We want to thank all the contributors to this release and all the testers who helped find regressions and issues in the pre-releases. Without you, this release would not have been possible.
+Julia version 1.14 has been released. Many significant improvements that have been worked on for a long time managed to land in this release. We want to thank all the contributors to this release and all the testers who helped find regressions and issues in the pre-releases. Without you, this release would not have been possible.
 
 The full list of changes can be found in the [NEWS file](https://github.com/JuliaLang/julia/blob/release-1.14/NEWS.md), but here we'll give a more in-depth overview of some of the release highlights.
 
@@ -16,7 +16,7 @@ The full list of changes can be found in the [NEWS file](https://github.com/Juli
 
 ## Latency improvements
 
-A significant amount of work was put into improving the latency of Julia in this release. Some of the bigger improvements are listed here but there have also been a large number of 1%-fixes that together also make some significant damage toJulia's latency.
+A significant amount of work was put into improving the latency of Julia in this release. Some of the bigger improvements are listed here, but there have also been a large number of 1%-fixes that together do some significant damage to Julia's latency.
 
 ### Latency numbers
 
@@ -244,11 +244,13 @@ Coverage now records only whether a line ran by default, which lowers the runtim
 
 As an example, here is a 2D stencil kernel, a simple summation loop, and a script that loads DataFrames.jl and runs a `groupby`, each run with and without `--code-coverage=user` (Apple M4 Pro):
 
+@@center-table
 | | 1.13 | 1.13, coverage | 1.14 | 1.14, coverage |
 | --- | ---: | ---: | ---: | ---: |
 | Stencil kernel | 0.08 ms | 0.71 ms | 0.08 ms | 0.10 ms |
 | Summation loop | 0.48 ms | 1.56 ms | 0.49 ms | 0.47 ms |
 | DataFrames script (total process time) | 0.8 s | 2.4 s | 0.7 s | 0.6 s |
+@@
 
 In 1.13 every coverage run recompiles the package code it calls. In 1.14 the first coverage run builds instrumented package images (about a minute for DataFrames and its dependencies) and later runs reuse them.
 
@@ -379,11 +381,11 @@ Besides the standard binaries, Julia 1.14 is released in two variants that previ
 @@center-table
 | Variant | What is different | Platforms | juliaup channel |
 | --- | --- | --- | --- |
-| Optimized (`+opt`) | Built with PGO and ThinLTO, plus BOLT on Linux | Linux (x86-64, i686, aarch64), macOS (x86-64, Apple silicon), Windows (x86-64) | `1.14+opt`, `release+opt` |
+| Optimized (`+opt`) | Built with PGO and ThinLTO, plus BOLT on Linux (x86-64, aarch64) | Linux (x86-64, i686, aarch64, riscv64), macOS (x86-64, Apple silicon), Windows (x86-64) | `1.14+opt`, `release+opt` |
 | Assertions (`+assert`) | Assertions enabled in the runtime and in LLVM | Linux (x86-64) | `1.14+assert`, `release+assert` |
 @@
 
-The **optimized build** is built with `make -C contrib/optimized`, which builds Julia and LLVM in two stages. The first stage is instrumented and is used to build the system image and the stdlib package images, which records a profile of where the compiler spends its time. The second stage is built with profile-guided optimization (PGO) using that profile and with ThinLTO. Since LLVM is built from source in both stages, libLLVM gets PGO and LTO too, which matters for latency since a large part of compilation time is spent in LLVM. On Linux x86-64 and aarch64, `libLLVM`, `libjulia-internal` and `libjulia-codegen` are then additionally optimized with [BOLT](https://github.com/llvm/llvm-project/tree/main/bolt), which reorders the machine code based on a profile from the same workload. The optimized build makes compilation faster across the board. The *1.14+opt* rows in the [latency chart](#latency_improvements) above show how much.
+The **optimized build** is built with `make -C contrib/optimized`, which builds Julia and LLVM in two stages. The first stage is instrumented and is used to build the system image and the stdlib package images, which records a profile of where the compiler spends its time. The second stage is built with profile-guided optimization (PGO) using that profile and with ThinLTO. Since LLVM is built from source in both stages, libLLVM gets PGO and LTO too, which matters for latency since a large part of compilation time is spent in LLVM. On Linux x86-64 and aarch64, `libLLVM`, `libjulia-internal` and `libjulia-codegen` are then additionally optimized with [BOLT](https://github.com/llvm/llvm-project/tree/main/bolt), which reorders the machine code based on a profile from the same workload. The optimized build makes compilation faster across the board. The *1.14+opt* rows in the [latency chart](#latency_numbers) above show how much.
 
 The **assertion build** has the C/C++ assertions in Julia's runtime and LLVM's assertions enabled, and verifies the LLVM IR after Julia's own LLVM passes. It is slower than the standard build, but when Julia crashes or miscompiles something it often turns the problem into a failed assertion close to the actual bug. If you hit a segfault or an internal error, checking whether it reproduces on the assertion build and including the result in the bug report is very helpful.
 
@@ -398,12 +400,10 @@ The binaries can also be downloaded directly, e.g. `https://julialang-s3.juliala
 
 Optimized and assertion builds are also available as nightlies (`juliaup add nightly+opt`).
 
-TODO: check that the #64024 and #64005 (cross-compiled opt builds, for RISC-V) backports have landed on release-1.14.
-
 ### RISC-V builds
 *Tim Besard*
 
-Julia 1.14 comes with prebuilt binaries for 64-bit RISC-V Linux (`rv64gc`), for both releases and nightlies. TODO: download link. The binaries are cross-compiled on x86-64 machines, with the parts of the build that run Julia (system image, package images and docs) running under QEMU.
+Julia 1.14 comes with prebuilt binaries for 64-bit RISC-V Linux (`rv64gc`), for both releases and nightlies. They can be installed with [juliaup](https://github.com/JuliaLang/juliaup) or downloaded directly from `https://julialang-s3.julialang.org/bin/linux/riscv64/1.14/julia-1.14.0-linux-riscv64.tar.gz`. The binaries are cross-compiled on x86-64 machines, with the parts of the build that run Julia (system image, package images and docs) running under QEMU.
 
 1.14 also fixes a range of RISC-V issues: `ccall` now passes and returns structs correctly according to the native ABI, hardware `fma` is detected and used, and `@code_native` highlights RISC-V assembly and shows branch targets as labels.
 
@@ -555,7 +555,7 @@ Conflict 1: DataFrames
   Note: dropping dependency PrettyTables does not help.
 ```
 
-The new resolver is also faster. The table below shows the time for the resolve step of `Pkg.add` against the General registry (warm process, best of 3). The resulting manifests are identical in all cases.
+As for speed, the table below shows the time for the resolve step of `Pkg.add` against the General registry (warm process, best of 3). The resulting manifests are identical in all cases.
 
 @@center-table
 | Packages added                                       | Old resolver | New resolver |
@@ -572,7 +572,7 @@ The new resolver is also faster. The table below shows the time for the resolve 
 The old resolver can still be selected with `JULIA_PKG_RESOLVER=maxsum`.
 
 ## Continuous integration
-*Tim Besard*, *Ian Butterworth*, *Keno Fischer*, *Kristoffer Carlsson* TODO: check authors
+*Tim Besard*, *Ian Butterworth*, *Keno Fischer*, *Kristoffer Carlsson*
 
 Julia's CI runs on [Buildkite](https://buildkite.com/julialang). Every commit to master and every pull request builds Julia for all supported platforms and runs the test suite on each, which adds up to a lot of machine time. And there are many more pull requests than before: 752 were opened in October, against 200 to 280 a month in the first half of 2026. To keep CI from becoming the bottleneck, we changed how jobs share the CI machines, made test runs and pull requests use less machine time, and added hardware.
 
@@ -591,7 +591,6 @@ Pull requests also skip jobs that are unrelated to the files they change: the sa
 ### Performance tracking
 
 Every master build now runs the TTFX suite behind the latency charts above and about 200 runtime benchmarks. Pull requests that change the compiler or the runtime run them too, and compare the results against the master commit they branch from. The results for master are on [perf.julialang.org](https://perf.julialang.org), along with CI job times, Nanosoldier and PkgEval reports, the size of the Julia distribution, etc.
-
 
 ## New syntax features
 
