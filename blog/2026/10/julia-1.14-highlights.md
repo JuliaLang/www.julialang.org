@@ -8,7 +8,7 @@ rss_pubdate = Date(2026, 10, 17)
 rss = """Highlights of the Julia 1.14 release."""
 +++
 
-Julia version 1.14 has been released. We want to thank all the contributors to this release and all the testers who helped find regressions and issues in the pre-releases. Without you, this release would not have been possible.
+Julia version 1.14 has been released. Many signficant improvements that have been worked on for a long time managed to land in this release.  We want to thank all the contributors to this release and all the testers who helped find regressions and issues in the pre-releases. Without you, this release would not have been possible.
 
 The full list of changes can be found in the [NEWS file](https://github.com/JuliaLang/julia/blob/release-1.14/NEWS.md), but here we'll give a more in-depth overview of some of the release highlights.
 
@@ -16,9 +16,11 @@ The full list of changes can be found in the [NEWS file](https://github.com/Juli
 
 ## Latency improvements
 
+A significant amount of work was put into improving the latency of Julia in this release. Some of the bigger improvements are listed here but there have also been a large number of 1%-fixes that together also make some significant damage toJulia's latency.
+
 ### Latency numbers
 
-The chart below shows the time to start Julia, and the time per task for precompiling the packages, loading them, and the first call in a fresh process with an empty (*cold*) and populated (*warm*) native code cache, as a geometric mean over the tasks of the [TTFX suite](https://github.com/tecosaur/Julia-TTFX-Snippets) that work on all versions. The numbers were measured with [this script](/assets/blog/2026-1.14-highlights/ttfx_latency.jl). *1.14+opt* is the [optimized build](#build_variants) of 1.14. Use the buttons to pick a platform, and switch from the geometric mean to every task to see the numbers of each task.
+Before describing any particular change, we first give the raw numbers for various metrics of Julia latency. The chart below shows the time to start Julia, and the time per task for precompiling the packages, loading them, and the first call in a fresh process with an empty (*cold*) and populated (*warm*) native code cache, as a geometric mean over the tasks of the [TTFX suite](https://github.com/tecosaur/Julia-TTFX-Snippets) that work on all versions. The numbers were measured with [this script](/assets/blog/2026-1.14-highlights/ttfx_latency.jl). *1.14+opt* is the [optimized build](#build_variants) of 1.14. Use the buttons to pick a platform, and switch from the geometric mean to every task to see the numbers of each task.
 
 ~~~
 <figure class="jllat" aria-label="Latency of Julia 1.10, 1.13 and 1.14 on the TTFX suite">
@@ -198,116 +200,6 @@ Julia starts 3 to 5 times faster, and each additional Julia process needs about 
 
 The heap part of the system image now lives in its own file, `lib/julia/sys.ji`, next to the compiled code in `sys.so` (`sys.dylib`, `sys.dll`), and the two have to be kept in the same directory.
 
-
-## New syntax features
-
-### Labeled blocks and `break` with a value
-*Keno Fischer*
-
-`@label` can now create blocks that can be exited early with `break name [value]`, and `continue name` continues a labeled loop.
-Breaking out of nested loops no longer needs a flag variable or a helper function:
-
-```julia
-function find_index(A, target)
-    @label search for i in axes(A, 1), j in axes(A, 2)
-        A[i, j] == target && break search (i, j)
-    end  # evaluates to `nothing` if we never break
-end
-
-function first_row_without_negatives(A)
-    @label rows for i in axes(A, 1)
-        for j in axes(A, 2)
-            A[i, j] < 0 && continue rows  # skip to the next row
-        end
-        return i
-    end
-    return nothing
-end
-```
-
-A labeled `begin` block works like an expression that can return early:
-
-```julia
-port = @label check begin
-    n = tryparse(Int, s)
-    n === nothing && break check 8080
-    1 <= n <= 65535 || break check 8080
-    n
-end
-```
-
-### `typegroup` for mutually recursive types
-*Keno Fischer*
-
-`typegroup` blocks allow defining structs whose field types reference each other.
-Previously, a struct could only refer to types that were already defined, so mutually recursive types had to be
-broken up with an abstract supertype or a type parameter. Now they can be written directly:
-
-```julia
-typegroup
-    struct Person
-        name::String
-        employer::Union{Company, Nothing}
-    end
-    struct Company
-        name::String
-        employees::Vector{Person}
-    end
-end
-```
-
-```julia-repl
-julia> c = Company("Acme", Person[]);
-
-julia> push!(c.employees, Person("Alice", c));
-
-julia> fieldtype(Person, :employer)
-Union{Nothing, Company}
-
-julia> c.employees[1].employer.name
-"Acme"
-```
-
-Only `struct` and `mutable struct` definitions are allowed inside a `typegroup`. All the types are defined together at the end of the block.
-
-### Explicitly wrapping arithmetic operators
-*Keno Fischer*
-
-The new `+%`, `-%` and `*%` operators mark integer arithmetic that is intended to wrap on overflow.
-By default they behave exactly like `+`, `-` and `*`, so the point is to document intent, for example in hash functions:
-
-```julia
-function fnv1a(data)
-    h = 0xcbf29ce484222325
-    for b in codeunits(data)
-        h = (h ⊻ b) *% 0x00000100000001b3  # overflow is expected here
-    end
-    return h
-end
-```
-
-```julia-repl
-julia> typemax(Int) +% 1
--9223372036854775808
-
-julia> 0x00 -% 0x01
-0xff
-```
-
-This means overflow checking can catch the overflows that were not intended while leaving the deliberate ones alone.
-The experimental `Base.Experimental.@make_all_arithmetic_checked` macro makes the plain operators check for overflow
-(it redefines them globally, so it is intended for testing and debugging):
-
-```julia-repl
-julia> Base.Experimental.@make_all_arithmetic_checked
-
-julia> typemax(Int) + 1
-ERROR: OverflowError: 9223372036854775807 + 1 overflowed for type Int64
-
-julia> typemax(Int) +% 1
--9223372036854775808
-```
-
 ## Inference refines field types
 *Shuhei Kadowaki*
 
@@ -343,6 +235,7 @@ so copying the field to a local variable first is still the way to go there.
 - Packages whose dependencies failed to precompile are skipped instead of being attempted.
 - Precompilation can run in a background task, with keyboard controls to cancel, detach or show progress details.
 - When loading triggers precompilation, Julia now says why, and how to avoid it.
+- Packages that spent much of their precompilation time in lowering precompile significantly faster with [JuliaLowering](#julialowering).
 
 ## Faster code coverage
 *Tim Besard*
@@ -358,13 +251,6 @@ As an example, here is a 2D stencil kernel, a simple summation loop, and a scrip
 | DataFrames script (total process time) | 0.8 s | 2.4 s | 0.7 s | 0.6 s |
 
 In 1.13 every coverage run recompiles the package code it calls. In 1.14 the first coverage run builds instrumented package images (about a minute for DataFrames and its dependencies) and later runs reuse them.
-
-## Multi-threading
-*Ian Butterworth*, *Jameson Nash*
-
-- `Threads.@threads` works on array comprehensions like `@threads [f(i) for i in 1:n]`.
-- The return type of `fetch(Threads.@spawn f(x))` is now inferred.
-- `Threads.Atomic` supports `@atomic a[] += 1`, and plain `a[] = v` is deprecated.
 
 ## Better stack traces
 *Shuhei Kadowaki*, *Ian Butterworth*
@@ -396,28 +282,6 @@ outer([1, 2, 3])
 ```
 
 The `:23` is the column, which [JuliaLowering](#julialowering) adds to stack traces.
-
-## New library features
-
-- `StringView` (ported from StringViews.jl) wraps a byte vector as a UTF-8 string.
-- `readdir(path, DirEntry)` and the lazy `eachentry(dir)` return entries together with their file type.
-- `tap(f)` and `unsplat(f)` function helpers.
-- Dates: nanosecond-precision `Dates.Timestamp` and the `n` format code for fractional seconds.
-- TOML: comments can be preserved when parsing and printing a file.
-- Test: `@test` accepts a `context` keyword that is shown on failure.
-- InteractiveUtils: `@methods f(args...)` lists all methods applicable to a call.
-- Markdown: behavior is much closer to CommonMark, including raw HTML and strikethrough.
-
-## REPL
-- Tab completion of `Module.<TAB>` lists public names first.
-- `using A, B, C` precompiles all packages in one parallel session.
-- The REPL emits OSC 133 "semantic prompt" markers. These invisible
-  escape sequences tell the terminal where each prompt, input and output begins, the same way shells like zsh and fish do.
-  In terminals that support them (e.g. VS Code, iTerm2, kitty, WezTerm, Ghostty and Windows Terminal), you can jump
-  between previous prompts in a long REPL session instead of scrolling, select or copy the output of a single command,
-  and in VS Code, copy a command together with its output. Terminals without support ignore the markers, and they can be
-  turned off with `repl.options.semantic_prompts = false` in an `atreplinit` hook in `startup.jl`.
-- `-P` is a shorthand for `--project`.
 
 ## JuliaLowering
 *Em Chu*, *Claire Foster*
@@ -485,14 +349,13 @@ Stacktrace:
 
 Column 32 of line 1 is the second `div`.
 
+### Faster precompilation
+
+JuliaLowering is also faster than the old implementation. For some packages, lowering took up a large part of the precompilation time, and these packages now precompile significantly faster.
+
 ### What comes next
 
 JuliaLowering also keeps track of which macro expansion every piece of code comes from. This is the groundwork for a new kind of macro, planned for a future release, that is hygienic without `esc`, and whose expansions keep pointing back at the code that was passed to the macro. It also gives tools like language servers, linters and debuggers a precise map between source code and what the compiler sees.
-
-## JuliaC/trim
-*Gabriel Baraldi*, *Cody Tapscott*
-
-Julia now installs a static `libjulia-internal.a`, so JuliaC.jl can link a trimmed program into a single executable. `Libdl.LazyLibraryCallback` makes lazy library callbacks work under `--trim`.
 
 ## Build
 
@@ -509,7 +372,7 @@ Julia is not the only one seeing this. The Rust compiler also saw an
 Thanks to the LLVM developers who have spent so much effort on making LLVM itself faster over the past releases!
 
 ### Build variants
-*TODO: authors*
+*Tim Besard*, *Zentrik*, *Kristoffer Carlsson*
 
 Besides the standard binaries, Julia 1.14 is released in two variants that previously only existed as nightlies or had to be built from source:
 
@@ -552,7 +415,7 @@ Since CI has no RISC-V hardware, the builds are not tested and RISC-V remains a 
 A Julia installation takes up considerably less disk space in 1.14, as do the package images of the packages you install. Most of the savings come from shrinking debug info while keeping Julia stack traces unchanged:
 
 - The C/C++ runtime is built with line tables only. Together with the compression below, `libjulia-codegen` shrinks from 84 MiB in 1.13 to 6 MiB on Linux, and from 122 MiB to 15 MiB on Windows.
-- Code in the system image and in package images gets only line tables as well. Julia already rebuilds inlined frames in stack traces from its own debug info, so the inlining information in DWARF was mostly unused. On Linux, the debug info in the system image goes from 73 MiB to 20 MiB. As a bonus, the first stack trace in a session is printed about twice as fast and uses about 40 MiB less memory. External tools like `gdb` and `perf` no longer see inlined frames in precompiled code.
+- Code in the system image and in package images gets only line tables as well. Julia already rebuilds inlined frames in stack traces from its own debug info, so the inlining information in DWARF was mostly unused. On Linux, the debug info in the system image goes from 73 MiB to 20 MiB. As a bonus, the first stack trace in a session is printed about twice as fast and uses about 40 MiB less memory.
 - Julia emits DWARF 5, which has more compact debug info than DWARF 4.
 - On Linux and FreeBSD, debug sections of package images, Julia's own libraries and bundled libraries are compressed. Combined with the line tables above, the debug info in the bundled stdlib package images drops from 54 MiB to 5 MiB.
 - The stdlib package images compiled with `--check-bounds=yes` are no longer bundled. Since `Pkg.test` no longer forces bounds checking (as of 1.13), these are rarely needed, and they are now distributed as a separate archive.
@@ -652,7 +515,7 @@ Status `~/ex/Project.toml`
 
 ### SAT-based resolver
 
-Pkg now uses the SAT-based resolver from [Resolver.jl](https://github.com/JuliaLang/Resolver.jl). It is typically faster, and when resolution fails it explains each conflict and suggests changes that would fix it.
+Pkg now uses the SAT-based resolver from [Resolver.jl](https://github.com/JuliaLang/Resolver.jl). It is typically faster, and when resolution fails it explains each conflict and suggests changes that would fix it. Stefan Karpinski's JuliaCon 2025 talk [Pkg's new SAT-based version resolver](https://www.youtube.com/watch?v=Vab6en-6o6c) goes into how it works.
 
 As an example, here is the error from asking for two incompatible versions with `pkg> add DataFrames@1.7 PrettyTables@1`. With the old resolver:
 
@@ -708,64 +571,6 @@ The new resolver is also faster. The table below shows the time for the resolve 
 
 The old resolver can still be selected with `JULIA_PKG_RESOLVER=maxsum`.
 
-### `[compat-overrides]`
-
-A new project file section replaces all compat constraints on a package, for example to try a new version that a dependency does not allow yet.
-
-### `pkg> add --from`
-
-Adds the direct dependencies of another environment, e.g. to populate `@v1.14` from `@v1.13`.
-
-### Lazy add/update
-
-`Pkg.add`, `Pkg.update` and `Pkg.resolve` accept `lazy=true` to update the project and manifest without installing anything.
-
-### `Pkg.why` prints a tree
-
-`Pkg.why` now prints a dependency tree instead of listing every path, which could run to thousands of lines.
-Here is why PrecompileTools ends up in an environment with CSV and DataFrames:
-
-```
-(whyenv) pkg> why PrecompileTools
-  PrecompileTools
-  ├─← CSV
-  ├─← DataFrames
-  ├─← Parsers
-  │   └─← CSV
-  ├─← PrettyTables
-  │   └─← DataFrames
-  └─← StringManipulation
-      └─← PrettyTables (*)
-```
-
-Each package's dependents are listed only once, and later occurrences are marked with `(*)`, which keeps the
-output small even when there are many paths. With `--forward` the same information is printed starting from the
-project's direct dependencies instead:
-
-```
-(whyenv) pkg> why --forward PrecompileTools
-  CSV
-  ├─→ Parsers
-  │   └─→ PrecompileTools
-  └─→ PrecompileTools
-  DataFrames
-  ├─→ PrecompileTools
-  └─→ PrettyTables
-      ├─→ PrecompileTools
-      └─→ StringManipulation
-          └─→ PrecompileTools
-```
-
-### Environment IDs in manifests
-
-Manifests now record an `environment_id`, which Julia uses in precompile cache file names so that environments at the same path (e.g. in containers sharing a depot) no longer overwrite each other's caches.
-
-### Other changes
-
-- `Pkg.instantiate(; update_on_mismatch=true)` falls back to updating when the manifest is stale.
-- `Pkg.activate` warns when loaded packages differ from those in the new environment.
-- Artifact selection hooks can load their package's dependencies.
-
 ## Continuous integration
 *Tim Besard*, *Ian Butterworth*, *Keno Fischer*, *Kristoffer Carlsson* TODO: check authors
 
@@ -787,21 +592,78 @@ Pull requests also skip jobs that are unrelated to the files they change: the sa
 
 Every master build now runs the TTFX suite behind the latency charts above and about 200 runtime benchmarks. Pull requests that change the compiler or the runtime run them too, and compare the results against the master commit they branch from. The results for master are on [perf.julialang.org](https://perf.julialang.org), along with CI job times, Nanosoldier and PkgEval reports, the size of the Julia distribution, etc.
 
-## Bugs found by modelling Base in Lean
-*Miles Cranmer*
 
-During the 1.14 release cycle, Miles Cranmer [modelled parts of Base in Lean 4](https://discourse.julialang.org/t/formalizing-julia-in-lean-and-finding-400-bugs-in-base/140243) with the help of AI agents. Each Julia function gets a Lean definition that follows the source line by line, including integer wraparound and which exceptions get thrown. Properties taken from docstrings and the manual are then stated as theorems for the agents to prove. When a proof fails, the counterexample usually points to a bug, which only counts once a plain Julia script reproduces it. The models, the properties and all bugs found are in the [julia-in-lean](https://github.com/MilesCranmer/julia-in-lean) repository.
+## New syntax features
 
-So far this has found around 400 bugs. Many of them are edge cases at `typemin`, empty collections or unsigned types. For example, `reverse` negates the step of a range, and negating `typemin(Int8)` wraps back to itself:
+### Labeled blocks and `break` with a value
+*Keno Fischer*
 
-```julia-repl
-julia> r = Int8(0):typemin(Int8):typemin(Int8)
-0:-128:-128
+`@label` can now create blocks that can be exited early with `break name [value]`, and `continue name` continues a labeled loop.
+Breaking out of nested loops no longer needs a flag variable or a helper function:
 
-julia> length(r), length(reverse(r))
-(2, 0)
+```julia
+function find_index(A, target)
+    @label search for i in axes(A, 1), j in axes(A, 2)
+        A[i, j] == target && break search (i, j)
+    end  # evaluates to `nothing` if we never break
+end
+
+function first_row_without_negatives(A)
+    @label rows for i in axes(A, 1)
+        for j in axes(A, 2)
+            A[i, j] < 0 && continue rows  # skip to the next row
+        end
+        return i
+    end
+    return nothing
+end
 ```
 
-The ones that seemed worth a maintainer's time were filtered by hand, checked for duplicates and filed as [issues by @MilesCranmerBot](https://github.com/JuliaLang/julia/issues?q=author%3AMilesCranmerBot). Fixes for many of them, also from @MilesCranmerBot, were [merged](https://github.com/JuliaLang/julia/pulls?q=is%3Apr+author%3AMilesCranmerBot+is%3Amerged), most of them marked for backport to 1.14. They cover things like `deleteat!`, `partialsort`, `LinearIndices`, `maximum` with `dims` on all-`missing` arrays, `circshift!` on an empty `BitVector`, BigFloat parsing, and the TOML parser. The approach also found a [miscompilation](https://github.com/JuliaLang/julia/issues/64183) that was introduced during 1.14 development, where inference reused an `isa` check from an earlier loop iteration.
+A labeled `begin` block works like an expression that can return early:
 
-We are excited about this use of AI and a proof assistant to find bugs, and we hope this effort continues and catches more severe bugs in the future.
+```julia
+port = @label check begin
+    n = tryparse(Int, s)
+    n === nothing && break check 8080
+    1 <= n <= 65535 || break check 8080
+    n
+end
+```
+
+### Explicitly wrapping arithmetic operators
+*Keno Fischer*
+
+The new `+%`, `-%` and `*%` operators mark integer arithmetic that is intended to wrap on overflow.
+By default they behave exactly like `+`, `-` and `*`, so the point is to document intent, for example in hash functions:
+
+```julia
+function fnv1a(data)
+    h = 0xcbf29ce484222325
+    for b in codeunits(data)
+        h = (h ⊻ b) *% 0x00000100000001b3  # overflow is expected here
+    end
+    return h
+end
+```
+
+```julia-repl
+julia> typemax(Int) +% 1
+-9223372036854775808
+
+julia> 0x00 -% 0x01
+0xff
+```
+
+This means overflow checking can catch the overflows that were not intended while leaving the deliberate ones alone.
+The experimental `Base.Experimental.@make_all_arithmetic_checked` macro makes the plain operators check for overflow
+(it redefines them globally, so it is intended for testing and debugging):
+
+```julia-repl
+julia> Base.Experimental.@make_all_arithmetic_checked
+
+julia> typemax(Int) + 1
+ERROR: OverflowError: 9223372036854775807 + 1 overflowed for type Int64
+
+julia> typemax(Int) +% 1
+-9223372036854775808
+```
