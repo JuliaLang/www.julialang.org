@@ -18,8 +18,6 @@ The full list of changes can be found in the [NEWS file](https://github.com/Juli
 
 ### Latency numbers
 
-**Note: the numbers in the chart below are placeholders, not real measurements.**
-
 The chart below shows the time to start Julia, and the time per task for precompiling the packages, loading them, and the first call in a fresh process with an empty (*cold*) and populated (*warm*) native code cache, as a geometric mean over the tasks of the [TTFX suite](https://github.com/tecosaur/Julia-TTFX-Snippets) that work on all versions. The numbers were measured with [this script](/assets/blog/2026-1.14-highlights/ttfx_latency.jl). *1.14+opt* is the [optimized build](#build_variants) of 1.14. Use the buttons to pick a platform, and switch from the geometric mean to every task to see the numbers of each task.
 
 ~~~
@@ -84,7 +82,9 @@ if(Object.keys(D).every(function(o){return D[o].per})){
 function name(t){return t.replace("/",": ").replace(/[-_]+/g," ")}
 function fmt(x){return x>=10?x.toFixed(1)+" s":x>=0.1?x.toFixed(2)+" s":x.toFixed(3)+" s"}
 function rel(v,x,base){return v.indexOf("1.14")!=0?"":" <small>"+(x>=base?"+":"−")+Math.abs(Math.round(100*(x/base-1)))+"% vs 1.13</small>"}
-var ver="for Julia 1.10.12, 1.13.2 and 1.14.0-alpha1.";
+var ver="for Julia 1.10.14, 1.13.5 and 1.14.0-beta2.133 (<code>24214e9149</code>).";
+// A platform's data can carry a "note" that is appended to the caption.
+function note(){return D[os].note?" "+D[os].note:""}
 function draw(){
   f.querySelectorAll(".os button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.k==os)});
   f.querySelectorAll(".met button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.k==met)});
@@ -108,7 +108,7 @@ function draw(){
   panel("Startup",function(e){return e.startup});
   M.forEach(function(m,i){panel(m,pick(i))});
   P.innerHTML=h;
-  cap.innerHTML="Geometric mean over the "+D[os].tasks+" TTFX tasks that work on all versions, on "+os+" ("+D[os].cpu+"), "+ver+(d.startup?" Startup is the time of <code>julia -e ''</code>, the same for every task.":"");
+  cap.innerHTML="Geometric mean over the "+D[os].tasks+" TTFX tasks that work on all versions, on "+os+" ("+D[os].cpu+"), "+ver+(d.startup?" Startup is the time of <code>julia -e ''</code>, the same for every task.":"")+note();
 }
 // Every task: one row per task with a dot per build, on a log scale.
 function drawAll(){
@@ -133,7 +133,7 @@ function drawAll(){
       '<span class="rg" style="left:'+x(mn)+';width:calc('+x(mx)+' - '+x(mn)+')"></span>'+
       rows(per[t]).map(function(r){return '<b style="left:'+x(r[1][met])+';background:'+r[2]+'"></b>'}).join("")+'</div></div>'});
   P.innerHTML=h;
-  cap.innerHTML=MS[met]+" for each of the "+ts.length+" TTFX tasks that work on all versions, slowest on 1.13 first, on "+os+" ("+D[os].cpu+"), "+ver+" Note the log scale. Hover over a task for its numbers.";
+  cap.innerHTML=MS[met]+" for each of the "+ts.length+" TTFX tasks that work on all versions, slowest on 1.13 first, on "+os+" ("+D[os].cpu+"), "+ver+" Note the log scale. Hover over a task for its numbers."+note();
 }
 f.addEventListener("mousemove",function(e){
   var r=e.target.closest(".drow[data-t]");if(!r){tt.style.display="none";return}
