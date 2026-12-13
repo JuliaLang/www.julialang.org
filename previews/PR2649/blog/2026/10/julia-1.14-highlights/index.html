@@ -206,7 +206,6 @@
 <div class="franklin-toc"><ol><li><a href="#latency_improvements">Latency improvements</a><ol><li><a href="#latency_numbers">Latency numbers</a></li><li><a href="#native_code_cache">Native code cache</a></li><li><a href="#faster_startup_with_a_new_system_image_format">Faster startup with a new system image format</a></li></ol></li><li><a href="#new_syntax_features">New syntax features</a><ol><li><a href="#labeled_blocks_and_break_with_a_value">Labeled blocks and <code>break</code> with a value</a></li><li><a href="#typegroup_for_mutually_recursive_types"><code>typegroup</code> for mutually recursive types</a></li><li><a href="#explicitly_wrapping_arithmetic_operators">Explicitly wrapping arithmetic operators</a></li></ol></li><li><a href="#inference_refines_field_types">Inference refines field types</a></li><li><a href="#precompilation_improvements">Precompilation improvements</a></li><li><a href="#faster_code_coverage">Faster code coverage</a></li><li><a href="#multi-threading">Multi-threading</a></li><li><a href="#better_stack_traces">Better stack traces</a></li><li><a href="#new_library_features">New library features</a></li><li><a href="#repl">REPL</a></li><li><a href="#julialowering">JuliaLowering</a><ol><li><a href="#lowering_errors_point_at_the_code">Lowering errors point at the code</a></li><li><a href="#column_numbers_in_stack_traces">Column numbers in stack traces</a></li><li><a href="#what_comes_next">What comes next</a></li></ol></li><li><a href="#juliactrim">JuliaC/trim</a></li><li><a href="#build">Build</a><ol><li><a href="#llvm_23">LLVM 23</a></li><li><a href="#build_variants">Build variants</a></li><li><a href="#risc-v_builds">RISC-V builds</a></li><li><a href="#smaller_julia_installation_and_package_images">Smaller Julia installation and package images</a></li></ol></li><li><a href="#pkg">Pkg</a><ol><li><a href="#faster_first_pkg_operation">Faster first Pkg operation</a></li><li><a href="#sat-based_resolver">SAT-based resolver</a></li><li><a href="#compat-overrides"><code>&#91;compat-overrides&#93;</code></a></li><li><a href="#pkg_add_--from"><code>pkg&gt; add --from</code></a></li><li><a href="#lazy_addupdate">Lazy add/update</a></li><li><a href="#pkgwhy_prints_a_tree"><code>Pkg.why</code> prints a tree</a></li><li><a href="#environment_ids_in_manifests">Environment IDs in manifests</a></li><li><a href="#other_changes">Other changes</a></li></ol></li><li><a href="#continuous_integration">Continuous integration</a><ol><li><a href="#a_scheduler_for_the_ci_machines">A scheduler for the CI machines</a></li><li><a href="#faster_test_runs">Faster test runs</a></li><li><a href="#performance_tracking">Performance tracking</a></li></ol></li><li><a href="#bugs_found_by_modelling_base_in_lean">Bugs found by modelling Base in Lean</a></li></ol></div>
 <h2 id="latency_improvements"><a href="#latency_improvements" class="header-anchor">Latency improvements</a></h2>
 <h3 id="latency_numbers"><a href="#latency_numbers" class="header-anchor">Latency numbers</a></h3>
-<p><strong>Note: the numbers in the chart below are placeholders, not real measurements.</strong></p>
 <p>The chart below shows the time to start Julia, and the time per task for precompiling the packages, loading them, and the first call in a fresh process with an empty &#40;<em>cold</em>&#41; and populated &#40;<em>warm</em>&#41; native code cache, as a geometric mean over the tasks of the <a href="https://github.com/tecosaur/Julia-TTFX-Snippets">TTFX suite</a> that work on all versions. The numbers were measured with <a href="/previews/PR2649/assets/blog/2026-1.14-highlights/ttfx_latency.jl">this script</a>. <em>1.14&#43;opt</em> is the <a href="#build_variants">optimized build</a> of 1.14. Use the buttons to pick a platform, and switch from the geometric mean to every task to see the numbers of each task.</p>
 
 <figure class="jllat" aria-label="Latency of Julia 1.10, 1.13 and 1.14 on the TTFX suite">
@@ -270,7 +269,9 @@ if(Object.keys(D).every(function(o){return D[o].per})){
 function name(t){return t.replace("/",": ").replace(/[-_]+/g," ")}
 function fmt(x){return x>=10?x.toFixed(1)+" s":x>=0.1?x.toFixed(2)+" s":x.toFixed(3)+" s"}
 function rel(v,x,base){return v.indexOf("1.14")!=0?"":" <small>"+(x>=base?"+":"−")+Math.abs(Math.round(100*(x/base-1)))+"% vs 1.13</small>"}
-var ver="for Julia 1.10.12, 1.13.2 and 1.14.0-alpha1.";
+var ver="for Julia 1.10.14, 1.13.5 and 1.14.0-beta2.133 (<code>24214e9149</code>).";
+// A platform's data can carry a "note" that is appended to the caption.
+function note(){return D[os].note?" "+D[os].note:""}
 function draw(){
   f.querySelectorAll(".os button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.k==os)});
   f.querySelectorAll(".met button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.k==met)});
@@ -294,7 +295,7 @@ function draw(){
   panel("Startup",function(e){return e.startup});
   M.forEach(function(m,i){panel(m,pick(i))});
   P.innerHTML=h;
-  cap.innerHTML="Geometric mean over the "+D[os].tasks+" TTFX tasks that work on all versions, on "+os+" ("+D[os].cpu+"), "+ver+(d.startup?" Startup is the time of <code>julia -e ''</code>, the same for every task.":"");
+  cap.innerHTML="Geometric mean over the "+D[os].tasks+" TTFX tasks that work on all versions, on "+os+" ("+D[os].cpu+"), "+ver+(d.startup?" Startup is the time of <code>julia -e ''</code>, the same for every task.":"")+note();
 }
 // Every task: one row per task with a dot per build, on a log scale.
 function drawAll(){
@@ -319,7 +320,7 @@ function drawAll(){
       '<span class="rg" style="left:'+x(mn)+';width:calc('+x(mx)+' - '+x(mn)+')"></span>'+
       rows(per[t]).map(function(r){return '<b style="left:'+x(r[1][met])+';background:'+r[2]+'"></b>'}).join("")+'</div></div>'});
   P.innerHTML=h;
-  cap.innerHTML=MS[met]+" for each of the "+ts.length+" TTFX tasks that work on all versions, slowest on 1.13 first, on "+os+" ("+D[os].cpu+"), "+ver+" Note the log scale. Hover over a task for its numbers.";
+  cap.innerHTML=MS[met]+" for each of the "+ts.length+" TTFX tasks that work on all versions, slowest on 1.13 first, on "+os+" ("+D[os].cpu+"), "+ver+" Note the log scale. Hover over a task for its numbers."+note();
 }
 f.addEventListener("mousemove",function(e){
   var r=e.target.closest(".drow[data-t]");if(!r){tt.style.display="none";return}

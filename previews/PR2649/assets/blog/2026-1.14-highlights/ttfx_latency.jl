@@ -250,6 +250,10 @@ function summary(results, labels, workdir)
     end
     common = sort([t for (t, n) in tasks if n == length(labels)])
     failed = sort(unique(t for ((l, t), r) in results if l in labels && haskey(r, "failed")))
+    # A time of zero is below the resolution of the clock (1 ms for `time()` on Windows). It cannot go
+    # into a geometric mean or on a log scale, so those tasks are left out too.
+    unresolved = filter(t -> any(minimum(results[(l, t)][m]) == 0 for l in labels, m in METRICS), common)
+    setdiff!(common, unresolved)
     isempty(common) && (println("No task has finished on every build yet."); return)
 
     gm = Dict(label => [geomean([minimum(results[(label, t)][m]) for t in common]) for m in METRICS]
@@ -262,6 +266,7 @@ function summary(results, labels, workdir)
         @printf("%-12s %8.3f %11.2f %8.3f %8.3f %8.3f\n", label, get(startup, label, NaN), gm[label]...)
     end
     isempty(failed) || println("\nLeft out, as they failed on some build: ", join(failed, ", "))
+    isempty(unresolved) || println("\nLeft out, as some time is below the clock resolution: ", join(unresolved, ", "))
 
     # The chart's data. Builds whose label ends in "+opt" are the optimized builds.
     jsstr(s) = "\"" * escape_string(s, "\"") * "\""
