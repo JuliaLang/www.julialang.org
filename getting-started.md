@@ -9,20 +9,12 @@
 
 <!-- Hero -->
 <header class="gs-hero">
-  <div class="gs-hero-text">
-    <p class="gs-kicker"><span class="gs-dots" aria-hidden="true"><i></i><i></i><i></i></span> Getting started</p>
-    <h1>Pick a few packages</h1>
-    <p class="gs-lede">The General registry holds over 12,000 packages. To begin, a handful is often enough.
-    Below are the ones people actually use most, grouped by the kind of work you might do.</p>
-    <p class="gs-prereq">No Julia yet? <a href="/install/">Install it</a> first; it takes a minute.
-    New to the language? Read <a href="/learning/getting-started/">what Julia is</a>, or start with
-    <a href="https://docs.julialang.org/en/v1/manual/getting-started/">the manual</a>.</p>
-  </div>
-  <div class="gs-term gs-hero-term" aria-hidden="true">
-    <div class="gs-term-bar"><i></i><i></i><i></i></div>
-    <pre class="gs-term-body"><span class="gs-p-julia">julia&gt;</span> <span class="gs-dim">]</span>
-<span class="gs-p-pkg">(@v{{stable_release_short}}) pkg&gt;</span> <span id="gs-typer">add CSV DataFrames</span><span class="gs-caret"></span></pre>
-  </div>
+  <h1>Pick a few packages</h1>
+  <p class="gs-lede">The General registry holds over 12,000 packages. To begin, a handful is often enough.
+  Below are the ones people actually use most, grouped by the kind of work you might do.</p>
+  <p class="gs-prereq">No Julia yet? <a href="/install/">Install it</a> first; it takes a minute.
+  New to the language? Read <a href="/learning/getting-started/">what Julia is</a>, or start with
+  <a href="https://docs.julialang.org/en/v1/manual/getting-started/">the manual</a>.</p>
 </header>
 
 <!-- How to add packages -->
@@ -42,32 +34,27 @@
   <div class="gs-belt">
     <div class="gs-tools" role="group" aria-label="Toolbelt packages">
 
-      <label class="gs-tool gs-tool-wide" style="--kit: var(--gs-purple)">
-        <input type="checkbox" value="DocBrowser" checked>
-        <span class="gs-tool-top"><a href="https://github.com/IanButterworth/DocBrowser.jl">DocBrowser.jl</a><span class="gs-badge">New</span><span class="gs-check" aria-hidden="true"></span></span>
-        <span class="gs-tool-desc">Every manual and docstring, browsable without leaving the REPL. Press <kbd>Enter</kbd> at an empty <code>help?&gt;</code> prompt.</span>
-        <span class="gs-mini-browser" aria-hidden="true">
-          <span class="gs-mb-pane"><b>Contents</b>Julia<br>&nbsp;Manual<br>&nbsp;<u>Base</u><br>Packages<br>&nbsp;DataFrames<br>&nbsp;Makie<br>Main</span>
-          <span class="gs-mb-pane"><b>Names</b><em>●</em> filter<br><em>●</em> findall<br><u><em>●</em> first</u><br><em>●</em> foldl<br><em>○</em> fieldtypes<br><em>·</em> _fl</span>
-          <span class="gs-mb-pane gs-mb-doc"><b>Documentation</b><strong>first(coll)</strong><br>Get the first element of an iterable collection.<br><br><span class="gs-dim">julia&gt; first(2:2:10)<br>2</span></span>
-        </span>
-      </label>
-
-      <label class="gs-tool" style="--kit: var(--gs-green)">
+      <label class="gs-tool">
         <input type="checkbox" value="Revise" checked>
-        <span class="gs-tool-top"><a href="https://timholy.github.io/Revise.jl/stable/">Revise.jl</a><span class="gs-check" aria-hidden="true"></span></span>
+        <span class="gs-tool-top"><a href="https://timholy.github.io/Revise.jl/stable/">Revise.jl</a></span>
         <span class="gs-tool-desc">Edit your code, keep your session. Changes apply without a restart.</span>
       </label>
 
-      <label class="gs-tool" style="--kit: var(--gs-blue)">
+      <label class="gs-tool">
+        <input type="checkbox" value="DocBrowser" checked>
+        <span class="gs-tool-top"><a href="https://github.com/IanButterworth/DocBrowser.jl">DocBrowser.jl</a></span>
+        <span class="gs-tool-desc">Every manual and docstring, browsable without leaving the REPL. Press <kbd>Enter</kbd> at an empty <code>help?&gt;</code> prompt.</span>
+      </label>
+
+      <label class="gs-tool">
         <input type="checkbox" value="BenchmarkTools">
-        <span class="gs-tool-top"><a href="https://juliaci.github.io/BenchmarkTools.jl/stable/">BenchmarkTools.jl</a><span class="gs-check" aria-hidden="true"></span></span>
+        <span class="gs-tool-top"><a href="https://juliaci.github.io/BenchmarkTools.jl/stable/">BenchmarkTools.jl</a></span>
         <span class="gs-tool-desc"><code>@btime</code> gives timings you can trust.</span>
       </label>
 
-      <label class="gs-tool" style="--kit: var(--gs-red)">
+      <label class="gs-tool">
         <input type="checkbox" value="Infiltrator">
-        <span class="gs-tool-top"><a href="https://github.com/JuliaDebug/Infiltrator.jl">Infiltrator.jl</a><span class="gs-check" aria-hidden="true"></span></span>
+        <span class="gs-tool-top"><a href="https://github.com/JuliaDebug/Infiltrator.jl">Infiltrator.jl</a></span>
         <span class="gs-tool-desc">Put <code>@infiltrate</code> in a function to stop there and inspect it.</span>
       </label>
 
@@ -75,7 +62,7 @@
 
     <div class="gs-belt-out">
       <p class="gs-out-label">1. Install them into your default environment</p>
-      <div class="gs-add"><code><span class="gs-p-pkg">pkg&gt;</span> <span id="gs-belt-add">add DocBrowser Revise</span></code><button type="button" class="gs-copy" data-copy-from="gs-belt-add">Copy</button></div>
+      <div class="gs-add"><code><span class="gs-p-pkg">pkg&gt;</span> <span id="gs-belt-add">add Revise DocBrowser</span></code><button type="button" class="gs-copy" data-copy-from="gs-belt-add">Copy</button></div>
       <p class="gs-out-label">2. Save this as <code>~/.julia/config/startup.jl</code></p>
 <div id="gs-startup">
 <pre><code class="language-julia">if isinteractive()
@@ -102,9 +89,8 @@ end</code></pre>
 
   <div class="gs-kits">
 
-    <article class="gs-kit" id="kit-data" style="--kit: var(--gs-green)">
-      <div class="gs-kit-head"><span class="gs-kit-icon" aria-hidden="true">🧮</span>
-        <div><h3>Explore data</h3><p class="gs-when">You have data and questions: read it, reshape it, plot it, fit it.</p></div></div>
+    <article class="gs-kit" id="kit-data">
+      <div class="gs-kit-head"><div><h3>Explore data</h3><p class="gs-when">You have data and questions: read it, reshape it, plot it, fit it.</p></div></div>
       <ul class="gs-rows">
         <li><span class="gs-verb">Read</span><div><a href="https://csv.juliadata.org/stable/">CSV.jl</a> and <a href="https://dataframes.juliadata.org/stable/">DataFrames.jl</a>: load files into tables, then filter, join and group them.</div><button type="button" class="gs-pill" data-copy="add CSV DataFrames">add CSV DataFrames</button></li>
         <li><span class="gs-verb">Plot</span><div><a href="https://docs.juliaplots.org/stable/">Plots.jl</a>: one quick syntax for line, scatter, histogram and heatmap plots. Or <a href="https://docs.makie.org/stable/">CairoMakie.jl</a> for publication figures.</div><button type="button" class="gs-pill" data-copy="add Plots">add Plots</button></li>
@@ -131,9 +117,8 @@ plot!(x -> pdf(d, x); label = "fit", linewidth = 3)</code></pre>
       </details>
     </article>
 
-    <article class="gs-kit" id="kit-model" style="--kit: var(--gs-blue)">
-      <div class="gs-kit-head"><span class="gs-kit-icon" aria-hidden="true">🌀</span>
-        <div><h3>Model and solve</h3><p class="gs-when">You can write down the maths. A solver does the rest.</p></div></div>
+    <article class="gs-kit" id="kit-model">
+      <div class="gs-kit-head"><div><h3>Model and solve</h3><p class="gs-when">You can write down the maths. A solver does the rest.</p></div></div>
       <ul class="gs-rows">
         <li><span class="gs-verb">Simulate</span><div><a href="https://docs.sciml.ai/DiffEqDocs/stable/">OrdinaryDiffEq.jl</a>: fast, adaptive solvers for ordinary differential equations, from simple to very stiff.</div><button type="button" class="gs-pill" data-copy="add OrdinaryDiffEq">add OrdinaryDiffEq</button></li>
         <li><span class="gs-verb">Optimize</span><div><a href="https://jump.dev/JuMP.jl/stable/">JuMP.jl</a> with the <a href="https://github.com/jump-dev/HiGHS.jl">HiGHS</a> solver, for constrained problems written as they look on paper. Or <a href="https://julianlsolvers.github.io/Optim.jl/stable/">Optim.jl</a> to minimize a plain function.</div><button type="button" class="gs-pill" data-copy="add JuMP HiGHS">add JuMP HiGHS</button></li>
@@ -156,9 +141,8 @@ sol(2.5)   # ≈ exp(-2) = 0.135</code></pre>
       </details>
     </article>
 
-    <article class="gs-kit" id="kit-fast" style="--kit: var(--gs-red)">
-      <div class="gs-kit-head"><span class="gs-kit-icon" aria-hidden="true">🚀</span>
-        <div><h3>Make it fast</h3><p class="gs-when">It works. Now measure it, find the slow part, fix it, and use every core.</p></div></div>
+    <article class="gs-kit" id="kit-fast">
+      <div class="gs-kit-head"><div><h3>Make it fast</h3><p class="gs-when">It works. Now measure it, find the slow part, fix it, and use every core.</p></div></div>
       <ul class="gs-rows">
         <li><span class="gs-verb">Measure</span><div><a href="https://juliaci.github.io/BenchmarkTools.jl/stable/">BenchmarkTools.jl</a>, from the toolbelt.</div><button type="button" class="gs-pill" data-copy="add BenchmarkTools">add BenchmarkTools</button></li>
         <li><span class="gs-verb">Find</span><div>The built-in <a href="https://docs.julialang.org/en/v1/manual/profile/">profiler</a> (<code>@profview</code> in VS Code), and the manual's <a href="https://docs.julialang.org/en/v1/manual/performance-tips/">performance tips</a>.</div></li>
@@ -180,9 +164,8 @@ using BenchmarkTools, OhMyThreads
       </details>
     </article>
 
-    <article class="gs-kit" id="kit-build" style="--kit: var(--gs-purple)">
-      <div class="gs-kit-head"><span class="gs-kit-icon" aria-hidden="true">📦</span>
-        <div><h3>Build and ship</h3><p class="gs-when">The unit of work is a repo: a package, a command-line tool or a web service.</p></div></div>
+    <article class="gs-kit" id="kit-build">
+      <div class="gs-kit-head"><div><h3>Build and ship</h3><p class="gs-when">The unit of work is a repo: a package, a command-line tool or a web service.</p></div></div>
       <ul class="gs-rows">
         <li><span class="gs-verb">Package</span><div><a href="https://juliaci.github.io/PkgTemplates.jl/stable/">PkgTemplates.jl</a> sets up a package with CI. Write tests with the <a href="https://docs.julialang.org/en/v1/stdlib/Test/">Test</a> stdlib, docs with <a href="https://documenter.juliadocs.org/stable/">Documenter.jl</a>, and catch common mistakes with <a href="https://juliatesting.github.io/Aqua.jl/stable/">Aqua.jl</a>.</div><button type="button" class="gs-pill" data-copy="add PkgTemplates Documenter Aqua">add PkgTemplates Documenter Aqua</button></li>
         <li><span class="gs-verb">Ship</span><div><a href="https://github.com/JuliaLang/JuliaC.jl">JuliaC.jl</a> compiles a program into a native executable. <a href="https://pkgdocs.julialang.org/v1/apps/">Pkg apps</a> let people install your package as a command-line tool.</div><button type="button" class="gs-pill" data-copy="app add JuliaC">app add JuliaC</button></li>
@@ -203,9 +186,8 @@ t("MyPackage")</code></pre>
       </details>
     </article>
 
-    <article class="gs-kit" id="kit-agents" style="--kit: var(--gs-green)">
-      <div class="gs-kit-head"><span class="gs-kit-icon" aria-hidden="true">🤖</span>
-        <div><h3>Work through an agent</h3><p class="gs-when">You describe, an AI agent types. Give it a Julia that answers in milliseconds.</p></div></div>
+    <article class="gs-kit" id="kit-agents">
+      <div class="gs-kit-head"><div><h3>Work through an agent</h3><p class="gs-when">You describe, an AI agent types. Give it a Julia that answers in milliseconds.</p></div></div>
       <ul class="gs-rows">
         <li><span class="gs-verb">Run</span><div><a href="https://github.com/KristofferC/JuliaDaemon.jl">JuliaDaemon.jl</a>: one warm session per project, with Revise loaded. The agent runs <code>jld eval</code> instead of starting Julia on every call, and you can <code>jld connect</code> to the same session.</div><button type="button" class="gs-pill" data-copy="app add JuliaDaemon">app add JuliaDaemon</button></li>
         <li><span class="gs-verb">Check</span><div><a href="https://aviatesk.github.io/JET.jl/stable/">JET.jl</a> finds errors without running the code, <a href="https://github.com/fredrikekre/Runic.jl">Runic.jl</a> formats it one fixed way, and <a href="https://github.com/julia-testitems/TestItemRunner.jl">TestItemRunner.jl</a> runs one test at a time.</div><button type="button" class="gs-pill" data-copy="add JET Runic TestItemRunner">add JET Runic TestItemRunner</button></li>
@@ -227,9 +209,8 @@ jld run test/runtests.jl</code></pre>
       </details>
     </article>
 
-    <aside class="gs-kit gs-kit-more" id="kit-more" style="--kit: var(--gs-blue)">
-      <div class="gs-kit-head"><span class="gs-kit-icon" aria-hidden="true">🧭</span>
-        <div><h3>Didn't find yours?</h3><p class="gs-when">There are over 12,000 more. Some places to look:</p></div></div>
+    <aside class="gs-kit gs-kit-more" id="kit-more">
+      <div class="gs-kit-head"><div><h3>Didn't find yours?</h3><p class="gs-when">There are over 12,000 more. Some places to look:</p></div></div>
       <ul class="gs-pkgs">
         <li><a href="https://platform.juliahub.com/ui/Packages">JuliaHub</a> Search every registered package and its docs.</li>
         <li><a href="https://juliapackagecomparisons.github.io">Package comparisons</a> Help choosing between similar packages.</li>
