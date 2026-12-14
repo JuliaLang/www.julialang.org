@@ -146,12 +146,18 @@
 
 <!-- Hero -->
 <header class="gs-hero">
-  <h1>Pick a few packages</h1>
-  <p class="gs-lede">The General registry holds over 12,000 packages. To begin, a handful is often enough.
-  Below are the ones people actually use most, grouped by the kind of work you might do.</p>
-  <p class="gs-prereq">No Julia yet? <a href="/previews/PR2673/install/">Install it</a> first; it takes a minute.
-  New to the language? Read <a href="/previews/PR2673/learning/getting-started/">what Julia is</a>, or start with
-  <a href="https://docs.julialang.org/en/v1/manual/getting-started/">the manual</a>.</p>
+  <div>
+    <h1>Pick a few packages</h1>
+    <p class="gs-lede">The General registry holds over 12,000 packages. To begin, a handful is often enough.
+    Below are the ones people actually use most, grouped by the kind of work you might do.</p>
+    <p class="gs-prereq">No Julia yet? <a href="/previews/PR2673/install/">Install it</a> first; it takes a minute.
+    New to the language? Read <a href="/previews/PR2673/learning/getting-started/">what Julia is</a>, or start with
+    <a href="https://docs.julialang.org/en/v1/manual/getting-started/">the manual</a>.</p>
+  </div>
+  <div class="gs-term" aria-hidden="true">
+    <pre class="gs-term-body"><span class="gs-p-julia">julia&gt;</span> <span class="gs-dim">]</span>
+<span class="gs-p-pkg">(@v1.13) pkg&gt;</span> <span id="gs-typer">add CSV DataFrames</span><span class="gs-caret"></span></pre>
+  </div>
 </header>
 
 <!-- How to add packages -->
@@ -171,25 +177,30 @@
   <div class="gs-belt">
     <div class="gs-tools" role="group" aria-label="Toolbelt packages">
 
-      <label class="gs-tool">
+      <label class="gs-tool" style="--kit: var(--gs-green)">
         <input type="checkbox" value="Revise" checked>
         <span class="gs-tool-top"><a href="https://timholy.github.io/Revise.jl/stable/">Revise.jl</a></span>
         <span class="gs-tool-desc">Edit your code, keep your session. Changes apply without a restart.</span>
       </label>
 
-      <label class="gs-tool">
+      <label class="gs-tool gs-tool-wide" style="--kit: var(--gs-purple)">
         <input type="checkbox" value="DocBrowser" checked>
         <span class="gs-tool-top"><a href="https://github.com/IanButterworth/DocBrowser.jl">DocBrowser.jl</a></span>
         <span class="gs-tool-desc">Every manual and docstring, browsable without leaving the REPL. Press <kbd>Enter</kbd> at an empty <code>help?&gt;</code> prompt.</span>
+        <span class="gs-mini-browser" aria-hidden="true">
+          <span class="gs-mb-pane"><b>Contents</b>Julia<br>&nbsp;Manual<br>&nbsp;<u>Base</u><br>Packages<br>&nbsp;DataFrames<br>&nbsp;Makie<br>Main</span>
+          <span class="gs-mb-pane"><b>Names</b><em>●</em> filter<br><em>●</em> findall<br><u><em>●</em> first</u><br><em>●</em> foldl<br><em>○</em> fieldtypes<br><em>·</em> _fl</span>
+          <span class="gs-mb-pane gs-mb-doc"><b>Documentation</b><strong>first(coll)</strong><br>Get the first element of an iterable collection.<br><br><span class="gs-dim">julia&gt; first(2:2:10)<br>2</span></span>
+        </span>
       </label>
 
-      <label class="gs-tool">
+      <label class="gs-tool" style="--kit: var(--gs-blue)">
         <input type="checkbox" value="BenchmarkTools">
         <span class="gs-tool-top"><a href="https://juliaci.github.io/BenchmarkTools.jl/stable/">BenchmarkTools.jl</a></span>
         <span class="gs-tool-desc"><code>@btime</code> gives timings you can trust.</span>
       </label>
 
-      <label class="gs-tool">
+      <label class="gs-tool" style="--kit: var(--gs-red)">
         <input type="checkbox" value="Infiltrator">
         <span class="gs-tool-top"><a href="https://github.com/JuliaDebug/Infiltrator.jl">Infiltrator.jl</a></span>
         <span class="gs-tool-desc">Put <code>@infiltrate</code> in a function to stop there and inspect it.</span>
@@ -226,7 +237,7 @@
 
   <div class="gs-kits">
 
-    <article class="gs-kit" id="kit-data">
+    <article class="gs-kit" id="kit-data" style="--kit: var(--gs-green)">
       <div class="gs-kit-head"><div><h3>Explore data</h3><p class="gs-when">You have data and questions: read it, reshape it, plot it, fit it.</p></div></div>
       <ul class="gs-rows">
         <li><span class="gs-verb">Read</span><div><a href="https://csv.juliadata.org/stable/">CSV.jl</a> and <a href="https://dataframes.juliadata.org/stable/">DataFrames.jl</a>: load files into tables, then filter, join and group them.</div><button type="button" class="gs-pill" data-copy="add CSV DataFrames">add CSV DataFrames</button></li>
@@ -240,7 +251,7 @@
         <dt>Models</dt><dd><a href="https://juliaai.github.io/MLJ.jl/stable/">MLJ.jl</a> (trees, boosting, clustering, tuning)</dd>
         <dt>Plots</dt><dd><a href="https://aog.makie.org/stable/">AlgebraOfGraphics.jl</a> · <a href="https://docs.makie.org/stable/explanations/backends/glmakie">GLMakie.jl</a> · <a href="https://github.com/JuliaPlots/UnicodePlots.jl">UnicodePlots.jl</a></dd>
       </dl>
-      <details class="gs-taste"><summary>Taste it</summary>
+      <details class="gs-example"><summary>Example code</summary>
 <pre><code class="julia hljs"><span class="hljs-keyword">using</span> CSV, DataFrames, Plots, Distributions, Statistics
 
 CSV.write(<span class="hljs-string">&quot;data.csv&quot;</span>, DataFrame(x = randn(<span class="hljs-number">1000</span>), group = rand([<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-string">&quot;b&quot;</span>], <span class="hljs-number">1000</span>)))
@@ -254,7 +265,7 @@ plot!(x -&gt; pdf(d, x); label = <span class="hljs-string">&quot;fit&quot;</span
       </details>
     </article>
 
-    <article class="gs-kit" id="kit-model">
+    <article class="gs-kit" id="kit-model" style="--kit: var(--gs-blue)">
       <div class="gs-kit-head"><div><h3>Model and solve</h3><p class="gs-when">You can write down the maths. A solver does the rest.</p></div></div>
       <ul class="gs-rows">
         <li><span class="gs-verb">Simulate</span><div><a href="https://docs.sciml.ai/DiffEqDocs/stable/">OrdinaryDiffEq.jl</a>: fast, adaptive solvers for ordinary differential equations, from simple to very stiff.</div><button type="button" class="gs-pill" data-copy="add OrdinaryDiffEq">add OrdinaryDiffEq</button></li>
@@ -269,7 +280,7 @@ plot!(x -&gt; pdf(d, x); label = <span class="hljs-string">&quot;fit&quot;</span
         <dt>Solvers</dt><dd><a href="https://github.com/jump-dev/Ipopt.jl">Ipopt.jl</a> (nonlinear)</dd>
         <dt>Learning</dt><dd><a href="https://lux.csail.mit.edu">Lux.jl</a> · <a href="https://enzyme.mit.edu/julia/">Enzyme.jl</a> (gradients of fast, mutating code)</dd>
       </dl>
-      <details class="gs-taste"><summary>Taste it</summary>
+      <details class="gs-example"><summary>Example code</summary>
 <pre><code class="julia hljs"><span class="hljs-keyword">using</span> OrdinaryDiffEq
 
 decay(u, p, t) = -p * u
@@ -278,7 +289,7 @@ sol(<span class="hljs-number">2.5</span>)   <span class="hljs-comment"># ≈ exp
       </details>
     </article>
 
-    <article class="gs-kit" id="kit-fast">
+    <article class="gs-kit" id="kit-fast" style="--kit: var(--gs-red)">
       <div class="gs-kit-head"><div><h3>Make it fast</h3><p class="gs-when">It works. Now measure it, find the slow part, fix it, and use every core.</p></div></div>
       <ul class="gs-rows">
         <li><span class="gs-verb">Measure</span><div><a href="https://juliaci.github.io/BenchmarkTools.jl/stable/">BenchmarkTools.jl</a>, from the toolbelt.</div><button type="button" class="gs-pill" data-copy="add BenchmarkTools">add BenchmarkTools</button></li>
@@ -292,7 +303,7 @@ sol(<span class="hljs-number">2.5</span>)   <span class="hljs-comment"># ≈ exp
         <dt>Portable</dt><dd><a href="https://github.com/JuliaGPU/KernelAbstractions.jl">KernelAbstractions.jl</a> (one kernel, any GPU)</dd>
         <dt>Startup</dt><dd><a href="https://julialang.github.io/PrecompileTools.jl/stable/">PrecompileTools.jl</a></dd>
       </dl>
-      <details class="gs-taste"><summary>Taste it</summary>
+      <details class="gs-example"><summary>Example code</summary>
 <pre><code class="julia hljs"><span class="hljs-comment"># start Julia with: julia -t auto</span>
 <span class="hljs-keyword">using</span> BenchmarkTools, OhMyThreads
 
@@ -301,7 +312,7 @@ sol(<span class="hljs-number">2.5</span>)   <span class="hljs-comment"># ≈ exp
       </details>
     </article>
 
-    <article class="gs-kit" id="kit-build">
+    <article class="gs-kit" id="kit-build" style="--kit: var(--gs-purple)">
       <div class="gs-kit-head"><div><h3>Build and ship</h3><p class="gs-when">The unit of work is a repo: a package, a command-line tool or a web service.</p></div></div>
       <ul class="gs-rows">
         <li><span class="gs-verb">Package</span><div><a href="https://juliaci.github.io/PkgTemplates.jl/stable/">PkgTemplates.jl</a> sets up a package with CI. Write tests with the <a href="https://docs.julialang.org/en/v1/stdlib/Test/">Test</a> stdlib, docs with <a href="https://documenter.juliadocs.org/stable/">Documenter.jl</a>, and catch common mistakes with <a href="https://juliatesting.github.io/Aqua.jl/stable/">Aqua.jl</a>.</div><button type="button" class="gs-pill" data-copy="add PkgTemplates Documenter Aqua">add PkgTemplates Documenter Aqua</button></li>
@@ -314,7 +325,7 @@ sol(<span class="hljs-number">2.5</span>)   <span class="hljs-comment"># ≈ exp
         <dt>Tools</dt><dd><a href="https://carlobaldassi.github.io/ArgParse.jl/stable/">ArgParse.jl</a> · <a href="https://github.com/timholy/ProgressMeter.jl">ProgressMeter.jl</a> · <a href="https://julialang.github.io/PackageCompiler.jl/stable/">PackageCompiler.jl</a></dd>
         <dt>Web apps</dt><dd><a href="https://genieframework.com">Genie.jl</a> · <a href="https://github.com/SimonDanisch/Bonito.jl">Bonito.jl</a></dd>
       </dl>
-      <details class="gs-taste"><summary>Taste it</summary>
+      <details class="gs-example"><summary>Example code</summary>
 <pre><code class="julia hljs"><span class="hljs-keyword">using</span> PkgTemplates
 
 t = Template(; user = <span class="hljs-string">&quot;your-github-name&quot;</span>,
@@ -323,7 +334,7 @@ t(<span class="hljs-string">&quot;MyPackage&quot;</span>)</code></pre>
       </details>
     </article>
 
-    <article class="gs-kit" id="kit-agents">
+    <article class="gs-kit" id="kit-agents" style="--kit: var(--gs-green)">
       <div class="gs-kit-head"><div><h3>Work through an agent</h3><p class="gs-when">You describe, an AI agent types. Give it a Julia that answers in milliseconds.</p></div></div>
       <ul class="gs-rows">
         <li><span class="gs-verb">Run</span><div><a href="https://github.com/KristofferC/JuliaDaemon.jl">JuliaDaemon.jl</a>: one warm session per project, with Revise loaded. The agent runs <code>jld eval</code> instead of starting Julia on every call, and you can <code>jld connect</code> to the same session.</div><button type="button" class="gs-pill" data-copy="app add JuliaDaemon">app add JuliaDaemon</button></li>
@@ -333,7 +344,7 @@ t(<span class="hljs-string">&quot;MyPackage&quot;</span>)</code></pre>
         <dt>Review</dt><dd><a href="https://juliatesting.github.io/ExplicitImports.jl/stable/">ExplicitImports.jl</a> (reports implicit and stale imports)</dd>
         <dt>MCP</dt><dd><a href="https://github.com/aplavin/julia-mcp">julia-mcp</a> (persistent sessions over MCP; a Python server, not a Julia package)</dd>
       </dl>
-      <details class="gs-taste"><summary>Taste it</summary>
+      <details class="gs-example"><summary>Example code</summary>
 <pre><code class="bash hljs"><span class="hljs-comment"># teach your agent to use jld</span>
 jld install
 
@@ -346,7 +357,7 @@ jld run <span class="hljs-built_in">test</span>/runtests.jl</code></pre>
       </details>
     </article>
 
-    <aside class="gs-kit gs-kit-more" id="kit-more">
+    <aside class="gs-kit gs-kit-more" id="kit-more" style="--kit: var(--gs-blue)">
       <div class="gs-kit-head"><div><h3>Didn't find yours?</h3><p class="gs-when">There are over 12,000 more. Some places to look:</p></div></div>
       <ul class="gs-pkgs">
         <li><a href="https://platform.juliahub.com/ui/Packages">JuliaHub</a> Search every registered package and its docs.</li>
