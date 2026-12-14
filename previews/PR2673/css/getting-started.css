@@ -1,0 +1,429 @@
+/* Getting started: pick a few packages */
+
+.gs {
+  --gs-accent: #005bc0;
+  --gs-ok: #389826;
+  --gs-muted: #59636e;
+  --gs-soft: #f6f8fa;
+  --gs-border: #d1d9e0;
+  --gs-radius: 6px;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+[data-theme="dark"] .gs {
+  --gs-accent: var(--dm-link);
+  --gs-ok: #5ec44a;
+  --gs-muted: var(--dm-text-muted);
+  --gs-soft: var(--dm-bg-surface);
+  --gs-border: var(--dm-border);
+}
+
+.gs code,
+.gs kbd {
+  font-family: 'JuliaMono', Monaco, Consolas, monospace;
+}
+
+.gs kbd {
+  font-size: 0.8em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--gs-border);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+.gs-prereq,
+.gs-shortcut,
+.gs-sub,
+.gs-when,
+.gs-tool-desc,
+.gs-out-note,
+.gs-mix-note,
+.gs-next,
+.gs-pkgs li,
+.gs-rows li,
+.gs-from span {
+  color: var(--gs-muted);
+}
+
+/* Intro and steps */
+
+.gs-hero {
+  padding: 0.5rem 0 1.5rem;
+  max-width: 46rem;
+}
+
+.gs-lede {
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+.gs-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.gs-steps li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  background: var(--gs-soft);
+  border-radius: var(--gs-radius);
+}
+
+.gs-step-n {
+  font-weight: 700;
+}
+.gs-step-n::after {
+  content: ".";
+}
+
+.gs-shortcut {
+  margin-bottom: 2.5rem;
+}
+
+/* Sections */
+
+.gs-section {
+  margin-bottom: 3rem;
+  scroll-margin-top: 1rem;
+}
+
+.gs-h2 {
+  margin-bottom: 0.4rem;
+}
+
+.gs-sub {
+  max-width: 46rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Toolbelt */
+
+.gs-belt {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.gs-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.gs-tool {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.6rem;
+  row-gap: 0.25rem;
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius);
+  cursor: pointer;
+}
+
+.gs-tool:has(input:checked) {
+  border-color: var(--gs-accent);
+}
+
+.gs-tool input {
+  grid-row: span 2;
+  margin-top: 0.3rem;
+  accent-color: var(--gs-accent);
+}
+
+.gs-tool-top {
+  font-weight: 700;
+}
+
+.gs-tool-desc {
+  font-size: 0.925rem;
+}
+.gs-tool-desc code { white-space: nowrap; }
+
+.gs-belt-out {
+  padding: 1rem 1.1rem;
+  background: var(--gs-soft);
+  border-radius: var(--gs-radius);
+}
+
+.gs-out-label {
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+}
+.gs-out-label:not(:first-child) {
+  margin-top: 1rem;
+}
+
+.gs-out-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* Copyable add lines */
+
+.gs-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.35rem 0.35rem 0.75rem;
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius);
+}
+
+.gs-add code {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  overflow-wrap: anywhere;
+}
+
+.gs-p-pkg,
+.gs-pill::before {
+  color: var(--gs-accent);
+  font-weight: 700;
+}
+
+.gs-copy,
+.gs-pill {
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.gs-copy:hover,
+.gs-pill:hover {
+  border-color: var(--gs-accent);
+}
+
+.gs-copy {
+  flex: none;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.gs-pill {
+  justify-self: start;
+  padding: 0.15rem 0.55rem;
+  font-family: 'JuliaMono', Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  text-align: left;
+}
+.gs-pill::before {
+  content: "pkg> ";
+}
+
+.gs-copy.is-done,
+.gs-pill.is-done {
+  border-color: var(--gs-ok);
+  color: var(--gs-ok);
+}
+.gs-pill.is-done::before { content: ""; }
+
+/* Editors and notebooks under the toolbelt */
+
+.gs-where {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.gs-where-label {
+  margin: 0;
+  align-self: center;
+  font-weight: 700;
+}
+
+.gs-where-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius);
+  text-decoration: none;
+}
+.gs-where-link:hover {
+  border-color: var(--gs-accent);
+}
+.gs-where-link span {
+  font-size: 0.875rem;
+  color: var(--gs-muted);
+}
+
+/* Cards for each kind of work */
+
+.gs-kits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: 1.25rem;
+}
+
+.gs-kit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.1rem 1.2rem 0.9rem;
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius);
+  scroll-margin-top: 1rem;
+}
+
+.gs-kit-more {
+  align-self: start;
+  background: var(--gs-soft);
+  border-color: transparent;
+}
+
+.gs-kit h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.gs-when {
+  margin: 0.2rem 0 0;
+}
+
+.gs-rows,
+.gs-pkgs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+  font-size: 0.95rem;
+}
+
+.gs-rows li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.35rem;
+}
+
+.gs-rows li > div,
+.gs-rows li > .gs-pill { grid-column: 2; }
+
+.gs-verb {
+  grid-row: span 2;
+  padding-top: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.gs-rows a,
+.gs-pkgs a,
+.gs-from a {
+  font-weight: 600;
+}
+
+.gs-pkgs a {
+  display: block;
+}
+
+.gs-next {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+  margin: 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--gs-border);
+  font-size: 0.875rem;
+}
+.gs-next dt { font-weight: 600; }
+.gs-next dd { margin: 0; }
+
+.gs-taste {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--gs-border);
+}
+.gs-taste summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.gs-taste pre {
+  margin: 0.5rem 0 0.2rem;
+}
+
+.gs-from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1.25rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--gs-soft);
+  border-radius: var(--gs-radius);
+}
+.gs-from span { flex: 1 1 24rem; }
+
+/* Code blocks */
+
+.gs pre {
+  margin: 0;
+  padding: 0.8em 1em;
+  border-radius: var(--gs-radius);
+  overflow-x: auto;
+}
+
+.gs pre code.hljs {
+  padding: 0;
+  font-size: 0.8rem;
+  background: transparent;
+}
+
+/* Composability */
+
+.gs-mix {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 1.25rem;
+}
+
+.gs-mix-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.6rem;
+}
+
+.gs-mix-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.925rem;
+}
+
+/* Narrow screens */
+
+@media (max-width: 991px) {
+  .gs-belt,
+  .gs-mix,
+  .gs-where {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .gs-steps,
+  .gs-tools,
+  .gs-rows li,
+  .gs-next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gs-verb { grid-row: auto; }
+  .gs-rows li > div,
+  .gs-rows li > .gs-pill { grid-column: 1; }
+}
