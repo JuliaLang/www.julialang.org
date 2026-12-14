@@ -7,6 +7,12 @@
   --gs-soft: #f6f8fa;
   --gs-border: #d1d9e0;
   --gs-radius: 6px;
+  --gs-blue: #4063D8;
+  --gs-green: #389826;
+  --gs-purple: #9558B2;
+  --gs-red: #CB3C33;
+  --gs-term-bg: #14141f;
+  --gs-term-fg: #e6e6ef;
   max-width: 1140px;
   margin: 0 auto;
 }
@@ -17,6 +23,11 @@
   --gs-muted: var(--dm-text-muted);
   --gs-soft: var(--dm-bg-surface);
   --gs-border: var(--dm-border);
+  --gs-blue: #7b93ff;
+  --gs-green: #5ec44a;
+  --gs-purple: #c08ae0;
+  --gs-red: #f06b62;
+  --gs-term-bg: #0c0c16;
 }
 
 .gs code,
@@ -51,8 +62,50 @@
 /* Intro and steps */
 
 .gs-hero {
-  padding: 0.5rem 0 1.5rem;
-  max-width: 46rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+  padding: 0.5rem 0 1.75rem;
+}
+
+/* Terminal look, shared by the hero and the DocBrowser preview */
+
+.gs-term {
+  background: var(--gs-term-bg);
+  color: var(--gs-term-fg);
+  border-radius: var(--gs-radius);
+}
+
+.gs .gs-term-body {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 5.4em;
+}
+
+.gs-p-julia { color: #5ec44a; font-weight: 700; }
+.gs-term .gs-p-pkg { color: #7b93ff; }
+.gs-dim { color: #8b8ba3; }
+
+.gs-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  background: var(--gs-term-fg);
+  animation: gs-blink 1s steps(1) infinite;
+}
+
+@keyframes gs-blink {
+  50% { opacity: 0; }
 }
 
 .gs-lede {
@@ -78,11 +131,19 @@
 }
 
 .gs-step-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--gs-blue);
+  color: #fff;
   font-weight: 700;
 }
-.gs-step-n::after {
-  content: ".";
-}
+.gs-steps li:nth-child(2) .gs-step-n { background: var(--gs-green); }
+.gs-steps li:nth-child(3) .gs-step-n { background: var(--gs-purple); }
+[data-theme="dark"] .gs-step-n { color: #12122a; }
 
 .gs-shortcut {
   margin-bottom: 2.5rem;
@@ -132,13 +193,17 @@
 }
 
 .gs-tool:has(input:checked) {
-  border-color: var(--gs-accent);
+  border-color: var(--kit);
+}
+
+.gs-tool-wide {
+  grid-column: 1 / -1;
 }
 
 .gs-tool input {
   grid-row: span 2;
   margin-top: 0.3rem;
-  accent-color: var(--gs-accent);
+  accent-color: var(--kit);
 }
 
 .gs-tool-top {
@@ -149,6 +214,52 @@
   font-size: 0.925rem;
 }
 .gs-tool-desc code { white-space: nowrap; }
+
+/* DocBrowser preview: its three panes in a small terminal */
+
+.gs-mini-browser {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.8fr;
+  margin-top: 0.4rem;
+  background: var(--gs-term-bg);
+  color: var(--gs-term-fg);
+  border-radius: var(--gs-radius);
+  font-family: 'JuliaMono', Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  overflow: hidden;
+}
+
+.gs-mb-pane {
+  padding: 0.55rem 0.7rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.gs-mb-pane:last-child { border-right: 0; }
+
+.gs-mb-pane b {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #7b93ff;
+}
+
+.gs-mb-pane u {
+  text-decoration: none;
+  background: #e6e6ef;
+  color: #14141f;
+  font-weight: 700;
+}
+
+.gs-mb-pane em {
+  font-style: normal;
+  color: #5ec44a;
+}
+.gs-mb-pane u em { color: inherit; }
+
+.gs-mb-doc { white-space: normal; }
+.gs-mb-doc strong { color: #f0c674; }
 
 .gs-belt-out {
   padding: 1rem 1.1rem;
@@ -204,7 +315,7 @@
 }
 .gs-copy:hover,
 .gs-pill:hover {
-  border-color: var(--gs-accent);
+  border-color: var(--kit, var(--gs-accent));
 }
 
 .gs-copy {
@@ -277,6 +388,7 @@
   gap: 0.85rem;
   padding: 1.1rem 1.2rem 0.9rem;
   border: 1px solid var(--gs-border);
+  border-top: 4px solid var(--kit);
   border-radius: var(--gs-radius);
   scroll-margin-top: 1rem;
 }
@@ -323,6 +435,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  color: var(--kit);
 }
 
 .gs-rows a,
@@ -356,6 +469,7 @@
 .gs-taste summary {
   cursor: pointer;
   font-weight: 600;
+  color: var(--kit);
 }
 .gs-taste pre {
   margin: 0.5rem 0 0.2rem;
@@ -409,11 +523,16 @@
 /* Narrow screens */
 
 @media (max-width: 991px) {
+  .gs-hero,
   .gs-belt,
   .gs-mix,
   .gs-where {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-caret { animation: none; }
 }
 
 @media (max-width: 640px) {
@@ -426,4 +545,6 @@
   .gs-verb { grid-row: auto; }
   .gs-rows li > div,
   .gs-rows li > .gs-pill { grid-column: 1; }
+  .gs-mini-browser { grid-column: 1 / -1; grid-template-columns: 1fr 1.6fr; }
+  .gs-mini-browser .gs-mb-pane:first-child { display: none; }
 }

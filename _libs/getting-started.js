@@ -1,4 +1,4 @@
-// Getting started page: copy buttons and the startup.jl builder.
+// Getting started page: copy buttons, the startup.jl builder and the hero terminal.
 (function () {
   function copyText(button, text) {
     var original = button.getAttribute('data-label') || button.textContent;
@@ -50,4 +50,33 @@
   }
 
   boxes.forEach(function (box) { box.addEventListener('change', updateBelt); });
+
+  // Hero terminal: type out a few add lines in turn.
+  var typer = document.getElementById('gs-typer');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typer && !reduced) {
+    var lines = [
+      'add CSV DataFrames',
+      'add OrdinaryDiffEq',
+      'add Revise DocBrowser',
+      'add OhMyThreads',
+      'add JuMP HiGHS',
+      'add PkgTemplates Documenter Aqua',
+      'add Plots Distributions'
+    ];
+    var line = 0, pos = lines[0].length, deleting = true;
+    var tick = function () {
+      if (deleting) {
+        pos--;
+        if (pos <= 4) { deleting = false; line = (line + 1) % lines.length; }
+      } else {
+        pos++;
+      }
+      typer.textContent = lines[line].slice(0, pos);
+      var delay = deleting ? 28 : 55 + Math.random() * 60;
+      if (!deleting && pos >= lines[line].length) { deleting = true; delay = 2200; }
+      setTimeout(tick, delay);
+    };
+    setTimeout(tick, 2600);
+  }
 })();
