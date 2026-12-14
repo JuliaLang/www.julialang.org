@@ -461,17 +461,17 @@
 .gs-next dt { font-weight: 600; }
 .gs-next dd { margin: 0; }
 
-.gs-taste {
+.gs-example {
   margin-top: auto;
   padding-top: 0.5rem;
   border-top: 1px solid var(--gs-border);
 }
-.gs-taste summary {
+.gs-example summary {
   cursor: pointer;
   font-weight: 600;
   color: var(--kit);
 }
-.gs-taste pre {
+.gs-example pre {
   margin: 0.5rem 0 0.2rem;
 }
 

@@ -114,7 +114,7 @@ end</code></pre>
         <dt>Models</dt><dd><a href="https://juliaai.github.io/MLJ.jl/stable/">MLJ.jl</a> (trees, boosting, clustering, tuning)</dd>
         <dt>Plots</dt><dd><a href="https://aog.makie.org/stable/">AlgebraOfGraphics.jl</a> · <a href="https://docs.makie.org/stable/explanations/backends/glmakie">GLMakie.jl</a> · <a href="https://github.com/JuliaPlots/UnicodePlots.jl">UnicodePlots.jl</a></dd>
       </dl>
-      <details class="gs-taste"><summary>Taste it</summary>
+      <details class="gs-example"><summary>Example code</summary>
 <pre><code class="language-julia">using CSV, DataFrames, Plots, Distributions, Statistics
 
 CSV.write("data.csv", DataFrame(x = randn(1000), group = rand(["a", "b"], 1000)))
@@ -143,7 +143,7 @@ plot!(x -> pdf(d, x); label = "fit", linewidth = 3)</code></pre>
         <dt>Solvers</dt><dd><a href="https://github.com/jump-dev/Ipopt.jl">Ipopt.jl</a> (nonlinear)</dd>
         <dt>Learning</dt><dd><a href="https://lux.csail.mit.edu">Lux.jl</a> · <a href="https://enzyme.mit.edu/julia/">Enzyme.jl</a> (gradients of fast, mutating code)</dd>
       </dl>
-      <details class="gs-taste"><summary>Taste it</summary>
+      <details class="gs-example"><summary>Example code</summary>
 <pre><code class="language-julia">using OrdinaryDiffEq
 
 decay(u, p, t) = -p * u
@@ -166,7 +166,7 @@ sol(2.5)   # ≈ exp(-2) = 0.135</code></pre>
         <dt>Portable</dt><dd><a href="https://github.com/JuliaGPU/KernelAbstractions.jl">KernelAbstractions.jl</a> (one kernel, any GPU)</dd>
         <dt>Startup</dt><dd><a href="https://julialang.github.io/PrecompileTools.jl/stable/">PrecompileTools.jl</a></dd>
       </dl>
-      <details class="gs-taste"><summary>Taste it</summary>
+      <details class="gs-example"><summary>Example code</summary>
 <pre><code class="language-julia"># start Julia with: julia -t auto
 using BenchmarkTools, OhMyThreads
 
@@ -188,7 +188,7 @@ using BenchmarkTools, OhMyThreads
         <dt>Tools</dt><dd><a href="https://carlobaldassi.github.io/ArgParse.jl/stable/">ArgParse.jl</a> · <a href="https://github.com/timholy/ProgressMeter.jl">ProgressMeter.jl</a> · <a href="https://julialang.github.io/PackageCompiler.jl/stable/">PackageCompiler.jl</a></dd>
         <dt>Web apps</dt><dd><a href="https://genieframework.com">Genie.jl</a> · <a href="https://github.com/SimonDanisch/Bonito.jl">Bonito.jl</a></dd>
       </dl>
-      <details class="gs-taste"><summary>Taste it</summary>
+      <details class="gs-example"><summary>Example code</summary>
 <pre><code class="language-julia">using PkgTemplates
 
 t = Template(; user = "your-github-name",
@@ -207,7 +207,7 @@ t("MyPackage")</code></pre>
         <dt>Review</dt><dd><a href="https://juliatesting.github.io/ExplicitImports.jl/stable/">ExplicitImports.jl</a> (reports implicit and stale imports)</dd>
         <dt>MCP</dt><dd><a href="https://github.com/aplavin/julia-mcp">julia-mcp</a> (persistent sessions over MCP; a Python server, not a Julia package)</dd>
       </dl>
-      <details class="gs-taste"><summary>Taste it</summary>
+      <details class="gs-example"><summary>Example code</summary>
 <pre><code class="language-bash"># teach your agent to use jld
 jld install
 
