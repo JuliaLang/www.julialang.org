@@ -77,3 +77,12 @@ There are projects now that host the building blocks: [DaggerFlux.jl](https://gi
 
 **Mentors:** [Julian Samaroo](https://github.com/jpsamaroo), and [Dhairya Gandhi](https://github.com/DhairyaLGandhi)
 
+## Portable BLAS for JACC.jl
+
+**Difficulty:** Medium (350h)
+
+Complete the BLAS interface in [JACC.jl](https://github.com/JuliaGPU/JACC.jl), a performance-portable programming model for Julia that runs the same code on CPUs and on NVIDIA, AMD, and Intel GPUs. JACC.jl already provides most Level 1 routines for real vectors. This project will involve completing Level 1 (complex types and strided vectors) and implementing the Level 2 and Level 3 routines behind the same backend-agnostic API, written entirely with JACC kernels. The final result should demonstrate the full BLAS running efficiently across multiple backends.
+
+**Skills:** Julia, numerical linear algebra (BLAS), GPU programming (KernelAbstractions.jl)
+
+**Mentors:** [William F Godoy](https://github.com/williamfgc)
