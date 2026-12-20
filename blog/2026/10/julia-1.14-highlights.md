@@ -285,6 +285,33 @@ outer([1, 2, 3])
 
 The `:23` is the column, which [JuliaLowering](#julialowering) adds to stack traces.
 
+## A new stack unwinder
+*Gabriel Baraldi*, *Cody Tapscott*
+
+Julia walks the stack whenever it needs to know how it got to where it is: to record the backtrace of an exception when it is thrown, for `backtrace()` and `stacktrace()`, and for every sample that the CPU and allocation profilers take. Getting from a frame to its caller is the job of an *unwinder*, a library that reads the unwind tables that compilers store next to the machine code. Until now, Julia used libunwind for this everywhere except on Windows. It has been a recurring source of trouble, especially on aarch64: it is slow, it loses the rest of the stack when a profile sample lands in code it cannot unwind, on Linux it searches the functions compiled by the JIT one by one, and it can take locks that the thread interrupted by the profiler already holds.
+
+On aarch64 Linux and on Apple silicon Macs, Julia 1.14 unwinds with [framehop](https://github.com/mstange/framehop) instead. Framehop is an unwinder written in Rust by Markus Stange, and is what the [samply](https://github.com/mstange/samply) profiler uses to walk stacks. It is built for sampling profilers: it finds the unwind rule of an address with a binary search and caches it, does not allocate while unwinding, gets the caller right when a sample lands in the middle of a function's prologue or epilogue, and follows frame pointers through code that has no unwind tables.
+
+Framehop is a Rust library and Julia's runtime is written in C and C++, so Julia uses it through [framehopunwind](https://github.com/gbaraldi/framehopunwind), a small Rust library written for Julia that puts a C API in the style of libunwind's on top of it. It also does what framehop leaves to its user: it keeps the list of loaded libraries and of the code that the JIT has compiled, and lets a stack walk read that list without taking a lock, so that a profile sample cannot deadlock with the thread it interrupted. Julia ships it as `libframehopunwind`, and on these two platforms the runtime no longer links libunwind. Building Julia from source downloads a prebuilt library like for other dependencies, so a Rust toolchain is only needed to build framehopunwind itself from source.
+
+The table below shows the time of a `backtrace()` call and of a `throw` that is caught, both 200 Julia functions deep, the latter also after the session has compiled 20,000 other functions, and what one sample of a 250 frame deep stack costs when profiling with `@profile`. The numbers were measured with [this script](/assets/blog/2026-1.14-highlights/unwind_bench.jl).
+
+@@center-table
+| | Unwinder | `backtrace()` | Caught exception | Caught exception, 20,000 functions compiled | Profile sample |
+| --- | --- | ---: | ---: | ---: | ---: |
+| macOS (Apple M4 Pro), 1.13 | libunwind | 400 μs | 470 μs | 560 μs | 690 μs |
+| macOS (Apple M4 Pro), 1.14 | framehop | 6.2 μs | 4.6 μs | 4.1 μs | 25 μs |
+| Linux (Intel Core Ultra 7 270K Plus), 1.14 | libunwind | 295 μs | 315 μs | 54,000 μs | 325 μs |
+| Linux (Intel Core Ultra 7 270K Plus), 1.14 with `USE_FRAMEHOP=1` | framehop | 4.1 μs | 4.0 μs | 4.1 μs | 10 μs |
+| Windows (Intel Core i9-14900HX), 1.14 | Windows | 27 μs | 24 μs | 27 μs | 40 μs |
+@@
+
+On the Mac, backtraces and caught exceptions are 65 to 100 times faster than in 1.13, and a profile sample costs more than 25 times less, so the profiler can sample much more often without slowing down the code it measures. The same goes for the allocation profiler, where recording an allocation 30 frames deep goes from 125 μs to under 2 μs, which makes higher values of `sample_rate` in `Profile.Allocs.@profile` practical. With libunwind on Linux, the time of an exception grows with the number of functions the session has compiled, to around 50 ms after 20,000 of them, which adds up in a long-running process that catches exceptions regularly. With framehop it stays the same.
+
+Profiles are also more complete. When profiling a loop of matrix multiplications on the Mac with 1.13, not a single sample taken inside OpenBLAS could be unwound back to the Julia code that called it, so that time was not attributed to any Julia function. In 1.14 every one of those samples has its full stack.
+
+The official x86-64 Linux, macOS and FreeBSD binaries still use libunwind in 1.14. Framehop works there as well, as the Linux row above shows, and can be turned on by building Julia from source with `USE_FRAMEHOP=1` in `Make.user`. On Windows, Julia unwinds with the functions that Windows itself provides, and that is unchanged.
+
 ## JuliaLowering
 *Em Chu*, *Claire Foster*
 
