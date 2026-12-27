@@ -1,3 +1,4 @@
+@def description = "Install Julia with juliaup on Windows, macOS and Linux, then see next steps, platform support tiers and the official domains used by Julia infrastructure."
 @def title = "Installing Julia"
 
 ~~~
@@ -10,6 +11,8 @@
     <div class="col-lg-4 col-md-3 language-features"><hr/></div>
   </div>
   <br>
+
+  <p>The current stable release is Julia {{stable_release}} ({{stable_release_date}}). The long-term support (LTS) release is Julia {{lts_release}}.</p>
 
   <div id="windows-instructions" style="display: none;">
     It appears that you are using Windows. Install Julia using the <a href="https://install.julialang.org/Julia.appinstaller">MSIX App Installer</a>. Alternatively, if you have access to the <a href="https://www.microsoft.com/store/apps/9NJNWW8PVKMN">Microsoft Store</a>, you can install Julia by running the following in the command prompt. In case you are not using Windows, please follow the <a href="#" onclick="showUNIX(); return false;">Linux and macOS instructions</a>.<br><br>

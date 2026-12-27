@@ -14,12 +14,12 @@ ignore = ["visual-tests/"]
 # Templating of the Downloads
 # NOTE: When updating for a new release, make sure to also rerun
 # `downloads/oldreleases.jl`
-stable_release = "1.13.2"
+stable_release = "1.13.5"
 stable_release_short = "1.13"
-stable_release_date = "October 14, 2026"
-lts_release = "1.10.12"
+stable_release_date = "December 10, 2026"
+lts_release = "1.10.14"
 lts_release_short = "1.10"
-lts_release_date = "August 16, 2026"
+lts_release_date = "November 21, 2026"
 
 # plotly
 hasplotly = false
@@ -29,9 +29,9 @@ hasmap = false
 
 # If the following lines are commented, the "upcoming release" section
 # in `downloads/index.md` will not be shown.
-# upcoming_release = "1.13.0-rc4"
-# upcoming_release_short = "1.13"
-# upcoming_release_date = "2026"
+upcoming_release = "1.14.0-rc2"
+upcoming_release_short = "1.14"
+upcoming_release_date = "December 27, 2026"
 +++
 
 <!--

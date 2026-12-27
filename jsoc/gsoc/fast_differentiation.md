@@ -1,3 +1,4 @@
+@def description = "Julia GSoC projects for FastDifferentiation.jl: add conditionals and higher order derivatives, and integrate it into Symbolics.jl."
 # FastDifferentiation.jl – Summer of Code
 
 [FastDifferentiation.jl](https://github.com/brianguenter/FastDifferentiation.jl) is a Julia package for computing very efficient symbolic derivatives of Julia functions and for compiling the derivatives into  efficient executables. It can differentiate much larger expressions than other symbolic systems, such as Symbolics.jl, and the resulting derivatives are also much more efficient, rivaling hand computed derivatives in some cases (see the website for benchmark examples).
@@ -52,8 +53,6 @@ FastDifferentiation.jl uses a new symbolic algorithm for automatic differentiati
 For example, Symbolics.jl allows you to define a function $q(t)$ and then to compute a symbolic derivative $\dot{q}(t)$ without defining $q$. Adding this capability to FastDifferentiation.jl requires a change in the graph representation of derivatives. 
 
 The goal of this project is to first analyze the sources of the incompatibilities between the two systems and then to modify FastDifferentiation.jl, and perhaps Symbolics.jl, so that they interoperate.
-
-See [this](https://github.com/brianguenter/Proposals) page for a more detailed description of tasks.
 
 **Medium difficulty, 175 hours.**
 

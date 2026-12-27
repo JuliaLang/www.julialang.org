@@ -1,3 +1,4 @@
+@def description = "Supported Julia versions (stable and LTS), operating systems, architectures and GPU accelerators, with the support tier for each platform."
 ## Supported Julia versions
 
 @@row @@col-8
@@ -40,13 +41,13 @@ Julia supports all the major operating systems. Different OSes and architectures
     </tr>
     <tr>
       <td rowspan="3"> macOS </td>
-      <td> 10.14+ </td>
-      <td> x86-64 (64-bit) </td>
+      <td> 11.4+ </td>
+      <td> ARMv8 (64-bit) </td>
       <td> <span class="tier-1">Tier 1</span> </td>
     </tr>
     <tr>
-      <td> 11.4+ </td>
-      <td> ARMv8 (64-bit) </td>
+      <td> 10.14+ </td>
+      <td> x86-64 (64-bit) </td>
       <td> <span class="tier-1">Tier 1</span> </td>
     </tr>
     <tr>
@@ -61,12 +62,12 @@ Julia supports all the major operating systems. Different OSes and architectures
       <td> <span class="tier-1">Tier 1</span> </td>
     </tr>
     <tr>
-      <td> i686 (32-bit) </td>
-      <td> <span class="tier-1">Tier 1</span> </td>
-    </tr>
-    <tr>
       <td> WSL 2 (Ubuntu LTS) </td>
       <td> <span class="tier-2">Tier 2</span> </td>
+    </tr>
+    <tr>
+      <td> i686 (32-bit) </td>
+      <td> <span class="tier-3">Tier 3 (End of Life)</span> </td>
     </tr>
     <tr>
       <td> 11+ </td>
@@ -164,8 +165,8 @@ Julia also supports a variety of hardware accelerators, by means of external pac
     <tr>
       <td rowspan="2"> <a href="https://juliagpu.org/backends/rocm">AMD GPUs using ROCm</a> </td>
       <td> Linux (64-bit) </td>
-      <td rowspan="2"> ROCM 5.3+ </td>
-      <td> <span class="tier-3">Tier 3</span> </td>
+      <td rowspan="2"> AMD GPU driver (typically shipped with the Linux kernel) </td>
+      <td> <span class="tier-2">Tier 2</span> </td>
     </tr>
     <tr>
       <td> Windows (64-bit) </td>
@@ -189,6 +190,8 @@ Julia also supports a variety of hardware accelerators, by means of external pac
 ~~~
 @@ @@
 
-**JSON release feed** — A machine-readable index of all Julia releases, with the binaries available for each platform, is published as a [JSON file](https://julialang-s3.julialang.org/bin/versions.json) ([schema](https://julialang-s3.julialang.org/bin/versions-schema.json)). It may take up to two hours after the release of a new version for it to be included in the JSON file.
+## Release Feed
+
+A machine-readable index of all Julia releases, with the binaries available for each platform, is published as a [JSON file](https://julialang-s3.julialang.org/bin/versions.json) ([schema](https://julialang-s3.julialang.org/bin/versions-schema.json)). The documentation for `versions.json` may be found here: https://github.com/JuliaLang/VersionsJSONUtil.jl/blob/main/README.md
 
 ---

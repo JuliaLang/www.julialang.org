@@ -1,3 +1,4 @@
+@def description = "Nightly Julia builds: bleeding-edge developer preview binaries for Windows, macOS, Linux and FreeBSD, not intended for normal use."
 
 @def title = "Julia Downloads (nightly binaries)"
 
@@ -44,6 +45,11 @@ Nightly builds are also available through the `nightly` channel on `juliaup`.
       <td> </td>
   </tr>
   <tr>
+      <td> Generic Linux on RISC-V </td>
+      <td> <a href="https://julialangnightlies-s3.julialang.org/bin/linux/riscv64/julia-latest-linux-riscv64.tar.gz">.tar.gz</a> </td>
+      <td> </td>
+  </tr>
+  <tr>
       <td> Generic FreeBSD on x86 </td>
       <td> <a href="https://julialangnightlies-s3.julialang.org/bin/freebsd/x86_64/julia-latest-freebsd-x86_64.tar.gz">.tar.gz</a> </td>
       <td> </td>
@@ -75,19 +81,28 @@ document.addEventListener("DOMContentLoaded", function () {
       var href = link.getAttribute("href");
 
       if (href.startsWith("https://julialangnightlies-s3.julialang.org/")) {
-        // Fetch the last-modified header of the link
-        fetch(href, { method: "HEAD" })
-          .then(function (response) {
-            // Check if the last-modified header is present
-            if (response.headers.has("last-modified")) {
-              // Set the hint text to the last-modified value
-              var lastModified = response.headers.get("last-modified");
-              link.setAttribute("title", "Last Modified: " + lastModified);
-            }
-          })
-          .catch(function (error) {
-            console.error("Error fetching last-modified header for " + href + " :", error);
-          });
+        var fetched = false;
+
+        // Fetch the last-modified header only when the link is first hovered or focused
+        function fetchLastModified() {
+          if (fetched) return;
+          fetched = true;
+          fetch(href, { method: "HEAD" })
+            .then(function (response) {
+              // Check if the last-modified header is present
+              if (response.headers.has("last-modified")) {
+                // Set the hint text to the last-modified value
+                var lastModified = response.headers.get("last-modified");
+                link.setAttribute("title", "Last Modified: " + lastModified);
+              }
+            })
+            .catch(function (error) {
+              console.error("Error fetching last-modified header for " + href + " :", error);
+            });
+        }
+
+        link.addEventListener("mouseenter", fetchLastModified);
+        link.addEventListener("focus", fetchLastModified);
       }
     });
   }
