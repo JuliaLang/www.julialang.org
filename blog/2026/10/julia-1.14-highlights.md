@@ -386,6 +386,37 @@ JuliaLowering is also faster than the old implementation. For some packages, low
 
 JuliaLowering also keeps track of which macro expansion every piece of code comes from. This is the groundwork for a new kind of macro, planned for a future release, that is hygienic without `esc`, and whose expansions keep pointing back at the code that was passed to the macro. It also gives tools like language servers, linters and debuggers a precise map between source code and what the compiler sees.
 
+## `--trim` has moved to JuliaC
+*Gabriel Baraldi*, *Cody Tapscott*
+
+Julia 1.12 introduced the experimental `--trim` option, which removes code that is not reachable from the entry points when building a system image, to make small binaries. In 1.14, the option has been removed from the `julia` executable. Trimming itself is still supported, and is now used through [JuliaC.jl](https://github.com/JuliaLang/JuliaC.jl), which takes care of compiling, linking and bundling the program. If you already build your programs with JuliaC, nothing changes.
+
+JuliaC can be installed as an [app](https://pkgdocs.julialang.org/v1/apps/) with `pkg> app add JuliaC`. As an example, take a package `Hello` with a `@main` function:
+
+```julia
+module Hello
+
+function (@main)(args::Vector{String})
+    println(Core.stdout, "Hello, world!")
+    return 0
+end
+
+end
+```
+
+It is compiled to a trimmed executable with:
+
+```
+$ juliac --output-exe hello --bundle build --trim=safe ./Hello
+
+$ ./build/bin/hello
+Hello, world!
+```
+
+On macOS (Apple silicon), the executable is 1.6 MiB, and the whole `build` directory, which includes the Julia runtime and the other libraries it needs and can be copied to a machine without Julia, is 29 MiB.
+
+Tools that need more control can use the new `Compiler.collect_and_infer_code` and `Compiler.write_image!` functions, which JuliaC is built on.
+
 ## Build
 
 ### LLVM 23
@@ -620,6 +651,38 @@ Pull requests also skip jobs that are unrelated to the files they change: the sa
 Every master build now runs the TTFX suite behind the latency charts above and about 200 runtime benchmarks. Pull requests that change the compiler or the runtime run them too, and compare the results against the master commit they branch from. The results for master are on [perf.julialang.org](https://perf.julialang.org), along with CI job times, Nanosoldier and PkgEval reports, the size of the Julia distribution, etc.
 
 ## New syntax features
+
+### Syntax editions
+*Keno Fischer*, *Em Chu*
+
+Adding syntax to Julia, or fixing a mistake in the existing syntax, always carries the risk that some package relies on the old behavior. Julia 1.14 introduces *editions*, inspired by [Rust's](https://doc.rust-lang.org/edition-guide), to solve this: every package is parsed with the version of the syntax that it was written for, so the syntax can evolve without breaking existing packages. Packages that use different editions can be freely used together.
+
+The edition of a package is by default the lowest Julia version that its `[compat]` entry allows. A package that supports Julia 1.10 is therefore parsed with the oldest edition, 1.13, while a package that requires Julia 1.14 gets edition 1.14:
+
+```toml
+[compat]
+julia = "1.14"
+```
+
+The edition can also be set explicitly in `Project.toml`:
+
+```toml
+julia.edition = "1.14"
+```
+
+Scripts and the REPL use the edition of the active project, and the newest edition if the project does not specify one.
+
+The new syntax described below requires edition 1.14. Using it in a package with an older edition is an error, even when running Julia 1.14:
+
+```
+ERROR: LoadError: ParseError:
+# Error @ Foo/src/Foo.jl:4:30
+    @label search for i in axes(A, 1), j in axes(A, 2)
+        A[i, j] == target && break search (i, j)
+#                            └─────────────┘ ── labeled `break` and `continue` not supported in Julia version 1.13 < 1.14
+```
+
+See the [Editions](https://docs.julialang.org/en/v1.14/manual/editions/) page of the manual for the details and a list of what each edition changes.
 
 ### Labeled blocks and `break` with a value
 *Keno Fischer*
