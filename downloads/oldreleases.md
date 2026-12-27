@@ -27,6 +27,104 @@ All releases and pre-releases are [tagged in git](https://github.com/JuliaLang/j
   <tbody>
 
   <tr>
+    <th scope="row" rowspan=12>v1.14.0-rc1, on 2026-12-19T20:13:49Z</th>
+
+    <td>Linux (glibc)</td>
+    <td>x86_64</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/linux/x64/1.14/julia-1.14.0-rc1-linux-x86_64.tar.gz">tar.gz</a> (<a href="https://julialang-s3.julialang.org/bin/linux/x64/1.14/julia-1.14.0-rc1-linux-x86_64.tar.gz.asc">asc</a>)</td>
+    <td>381c224e8aa3ae57eb19bd60cf47e1887aacf4d1b9f5ae927255916b1ba6425d</td>
+  </tr>
+
+  <tr>
+    <td>Linux (glibc)</td>
+    <td>i686</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/linux/x86/1.14/julia-1.14.0-rc1-linux-i686.tar.gz">tar.gz</a> (<a href="https://julialang-s3.julialang.org/bin/linux/x86/1.14/julia-1.14.0-rc1-linux-i686.tar.gz.asc">asc</a>)</td>
+    <td>c6eeec2662cddc19aefeab4db8c1d675fbe839acb863d02225af50fa56c59d14</td>
+  </tr>
+
+  <tr>
+    <td>Linux (glibc)</td>
+    <td>aarch64</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/linux/aarch64/1.14/julia-1.14.0-rc1-linux-aarch64.tar.gz">tar.gz</a> (<a href="https://julialang-s3.julialang.org/bin/linux/aarch64/1.14/julia-1.14.0-rc1-linux-aarch64.tar.gz.asc">asc</a>)</td>
+    <td>32b20b5cc13a5b7a6b19333e4f836955b93b3dc33624dc8c9776a58bb3530cff</td>
+  </tr>
+
+  <tr>
+    <td>Linux (glibc)</td>
+    <td>riscv64</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/linux/riscv64/1.14/julia-1.14.0-rc1-linux-riscv64.tar.gz">tar.gz</a> (<a href="https://julialang-s3.julialang.org/bin/linux/riscv64/1.14/julia-1.14.0-rc1-linux-riscv64.tar.gz.asc">asc</a>)</td>
+    <td>797e1a36abf5a73fe52c9d0a43799ac078b73772bfa42391f59e4d8c1ed7d387</td>
+  </tr>
+
+  <tr>
+    <td>macOS</td>
+    <td>x86_64</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/mac/x64/1.14/julia-1.14.0-rc1-mac64.dmg">dmg</a></td>
+    <td>703b2032014b64151a5019f2b10b1431392cacc11417e259f00d2f7487e42d11</td>
+  </tr>
+
+  <tr>
+    <td>macOS</td>
+    <td>aarch64</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/mac/aarch64/1.14/julia-1.14.0-rc1-macaarch64.dmg">dmg</a></td>
+    <td>532d537ac771f7009b0d81a40e2e9173367fda16a293538a4f2fc59f6d20ebfb</td>
+  </tr>
+
+  <tr>
+    <td>macOS</td>
+    <td>x86_64</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/mac/x64/1.14/julia-1.14.0-rc1-mac64.tar.gz">tar.gz</a> (<a href="https://julialang-s3.julialang.org/bin/mac/x64/1.14/julia-1.14.0-rc1-mac64.tar.gz.asc">asc</a>)</td>
+    <td>d30a905b3a137fbb7e51030f827fa7bf4285b20c234c19f8b82c1fb5a00e5428</td>
+  </tr>
+
+  <tr>
+    <td>macOS</td>
+    <td>aarch64</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/mac/aarch64/1.14/julia-1.14.0-rc1-macaarch64.tar.gz">tar.gz</a> (<a href="https://julialang-s3.julialang.org/bin/mac/aarch64/1.14/julia-1.14.0-rc1-macaarch64.tar.gz.asc">asc</a>)</td>
+    <td>1d4d2a726404568a295d4ff63a16d87db9e7a1e0a595ab93c6bc6ed156929d67</td>
+  </tr>
+
+  <tr>
+    <td>Windows</td>
+    <td>x86_64</td>
+    <td>installer</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/winnt/x64/1.14/julia-1.14.0-rc1-win64.exe">exe</a></td>
+    <td>4cb1e697e0329194a7e1b5c8a2c4e255854441440c8925f068a9f65540eb94ee</td>
+  </tr>
+
+  <tr>
+    <td>Windows</td>
+    <td>x86_64</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/winnt/x64/1.14/julia-1.14.0-rc1-win64.zip">zip</a></td>
+    <td>339aa6dea4fdeadb2424f54dc74d6a79d009cea516e204af696dae7f38f40c05</td>
+  </tr>
+
+  <tr>
+    <td>Windows</td>
+    <td>x86_64</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/winnt/x64/1.14/julia-1.14.0-rc1-win64.tar.gz">tar.gz</a> (<a href="https://julialang-s3.julialang.org/bin/winnt/x64/1.14/julia-1.14.0-rc1-win64.tar.gz.asc">asc</a>)</td>
+    <td>196f775c065b8855b8dbb7d6fd81f6742509327461a58eece99f55d9f543112a</td>
+  </tr>
+
+  <tr>
+    <td>FreeBSD</td>
+    <td>x86_64</td>
+    <td>archive</td>
+    <td><a href="https://julialang-s3.julialang.org/bin/freebsd/x64/1.14/julia-1.14.0-rc1-freebsd-x86_64.tar.gz">tar.gz</a> (<a href="https://julialang-s3.julialang.org/bin/freebsd/x64/1.14/julia-1.14.0-rc1-freebsd-x86_64.tar.gz.asc">asc</a>)</td>
+    <td>df1fa1695e53a1b4a59b148144fbea5d4ae13c0f7e181ce473db0852c5078927</td>
+  </tr>
+
+  <tr>
     <th scope="row" rowspan=12>v1.14.0-beta2, on 2026-11-30T20:23:58Z</th>
 
     <td>Linux (glibc)</td>
