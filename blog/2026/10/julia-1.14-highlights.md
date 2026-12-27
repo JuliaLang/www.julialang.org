@@ -84,7 +84,7 @@ if(Object.keys(D).every(function(o){return D[o].per})){
 function name(t){return t.replace("/",": ").replace(/[-_]+/g," ")}
 function fmt(x){return x>=10?x.toFixed(1)+" s":x>=0.1?x.toFixed(2)+" s":x.toFixed(3)+" s"}
 function rel(v,x,base){return v.indexOf("1.14")!=0?"":" <small>"+(x>=base?"+":"−")+Math.abs(Math.round(100*(x/base-1)))+"% vs 1.13</small>"}
-var ver="for Julia 1.10.14, 1.13.5 and 1.14.0-beta2.133 (<code>24214e9149</code>).";
+var ver="for Julia 1.10.14, 1.13.5 and 1.14.0-rc2.";
 // A platform's data can carry a "note" that is appended to the caption.
 function note(){return D[os].note?" "+D[os].note:""}
 function draw(){
@@ -513,7 +513,7 @@ The chart below shows the size of an unpacked Julia installation, split by compo
 <script>
 (function(){
 var f=document.currentScript.parentNode;
-var D={"Linux (x86-64)":{"1.10":{"sys":253.0,"pkg":50.3,"rt":76.9,"libs":169.9,"other":50.7,"total":601.0,"dl":167.2},"1.13":{"sys":272.9,"pkg":374.3,"rt":98.9,"libs":219.3,"other":60.1,"total":1025.4,"dl":287.9},"1.14":{"sys":241.5,"pkg":145.0,"rt":19.3,"libs":205.7,"other":71.1,"total":682.6,"dl":217.9}},"macOS (Apple silicon)":{"1.10":{"sys":219.6,"pkg":49.8,"rt":46.1,"libs":91.6,"other":58.8,"total":465.9,"dl":124.0},"1.13":{"sys":230.4,"pkg":308.6,"rt":52.0,"libs":110.1,"other":63.9,"total":765.0,"dl":213.1},"1.14":{"sys":200.7,"pkg":128.6,"rt":20.3,"libs":105.6,"other":69.9,"total":525.2,"dl":162.7}},"Windows (x86-64)":{"1.10":{"sys":251.8,"pkg":52.5,"rt":119.5,"libs":243.8,"other":51.7,"total":719.4,"dl":180.4},"1.13":{"sys":261.8,"pkg":366.8,"rt":139.3,"libs":264.8,"other":59.7,"total":1092.4,"dl":288.6},"1.14":{"sys":231.1,"pkg":156.3,"rt":31.1,"libs":242.0,"other":71.0,"total":731.4,"dl":213.4}}};
+var D={"Linux (x86-64)":{"1.10":{"sys":253.0,"pkg":49.0,"rt":77.0,"libs":170.0,"other":49.6,"total":598.6,"dl":166.1},"1.13":{"sys":274.5,"pkg":370.4,"rt":99.5,"libs":219.9,"other":60.4,"total":1024.8,"dl":288.2},"1.14":{"sys":212.0,"pkg":139.3,"rt":20.0,"libs":205.7,"other":72.1,"total":649.0,"dl":211.8}},"macOS (Apple silicon)":{"1.10":{"sys":219.8,"pkg":49.8,"rt":46.5,"libs":91.6,"other":57.4,"total":465.1,"dl":123.6},"1.13":{"sys":231.9,"pkg":311.2,"rt":52.4,"libs":109.3,"other":64.3,"total":769.1,"dl":214.8},"1.14":{"sys":184.8,"pkg":123.9,"rt":21.1,"libs":106.2,"other":70.9,"total":506.9,"dl":159.3}},"Windows (x86-64)":{"1.10":{"sys":252.0,"pkg":52.5,"rt":119.6,"libs":242.1,"other":52.9,"total":719.2,"dl":180.0},"1.13":{"sys":263.4,"pkg":369.3,"rt":140.3,"libs":262.5,"other":60.2,"total":1095.8,"dl":289.2},"1.14":{"sys":216.1,"pkg":149.6,"rt":32.0,"libs":242.0,"other":72.2,"total":711.9,"dl":209.8}}};
 var C=[["sys","System image","--s1"],["pkg","Stdlib package images","--s2"],["rt","libjulia","--s3"],["libs","LLVM and other libraries","--s4"],["other","Sources, docs, other","--s5"]];
 var M=[["total","Installed size",null,"Size on disk of the unpacked official binaries, split by component."],["dl","Download",null,"Size of the <code>.tar.gz</code> archive."]].concat(C.slice(0,3).map(function(c){return [c[0],c[1],c[2],"Size on disk of this component in the unpacked official binaries."]}));
 var cur="total",ctl=f.querySelector(".ctl"),lg=f.querySelector(".lg"),P=f.querySelector(".panels"),tt=f.querySelector(".tt"),cap=f.querySelector("figcaption");
@@ -532,7 +532,7 @@ function draw(){
       var rel=v!="1.14"?"":"<small>"+(val>=base?"+":"\u2212")+Math.abs(Math.round(100*(val/base-1)))+"% vs 1.13</small>";
       h+='<div class="row"><span class="v">'+v+'</span><div class="track"><div class="bar" style="width:calc((100% - 9.5em) * '+(val/max).toFixed(4)+')">'+segs+'</div><span class="tot">'+Math.round(val)+' MiB'+rel+'</span></div></div>'}}
   P.innerHTML=h;
-  cap.innerHTML=m[3]+" Julia 1.10.12, 1.13.2 and 1.14.0-alpha1, in MiB.";
+  cap.innerHTML=m[3]+" Julia 1.10.14, 1.13.5 and 1.14.0-rc2, in MiB.";
 }
 f.addEventListener("mousemove",function(e){var b=e.target.closest(".bar b");if(!b){tt.style.display="none";return}var r=f.getBoundingClientRect();tt.textContent=b.dataset.t;tt.style.display="block";var x=e.clientX-r.left+12;if(x+tt.offsetWidth>r.width)x=e.clientX-r.left-tt.offsetWidth-12;tt.style.left=x+"px";tt.style.top=(e.clientY-r.top-34)+"px"});
 f.addEventListener("mouseleave",function(){tt.style.display="none"});
