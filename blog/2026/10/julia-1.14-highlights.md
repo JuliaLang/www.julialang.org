@@ -372,9 +372,7 @@ Errors raised while loading a package no longer show the internals of the code l
 # Julia 1.14
  [1] require(into::Module, mod::Symbol)
    @ Base loading.jl:3064 [inlined]
- [2] eval_using(to::Module, path::Expr)
-   @ Base.JuliaLowering ../usr/share/julia/JuliaLowering/src/runtime.jl:144
- [3] top-level scope
+ [2] top-level scope
    @ none:1
 ```
 
