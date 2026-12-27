@@ -228,15 +228,6 @@ then after `only_int(c.timeout)` inference knows that `c.timeout` is an `Int`.
 For non-`const` fields of mutable structs, the field could change between the check and the use,
 so copying the field to a local variable first is still the way to go there.
 
-## Precompilation improvements
-*Ian Butterworth*
-
-- Precompile workers and their LLVM threads now share one thread budget, which keeps cores busy without oversubscribing the machine.
-- Packages whose dependencies failed to precompile are skipped instead of being attempted.
-- Precompilation can run in a background task, with keyboard controls to cancel, detach or show progress details.
-- When loading triggers precompilation, Julia now says why, and how to avoid it.
-- Packages that spent much of their precompilation time in lowering precompile significantly faster with [JuliaLowering](#julialowering).
-
 ## Faster code coverage
 *Tim Besard*
 
