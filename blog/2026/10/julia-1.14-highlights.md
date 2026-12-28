@@ -351,42 +351,6 @@ outer([1, 2, 3])
 
 The `:23` is the column, which [JuliaLowering](#julialowering) adds to stack traces.
 
-Errors raised while loading a package no longer show the internals of the code loading machinery. Here is the stack trace of `julia -e 'using NotAPackageXYZ'`:
-
-```
-# Julia 1.13
-  [1] macro expansion
-    @ ./loading.jl:2559 [inlined]
-  [2] macro expansion
-    @ ./lock.jl:376 [inlined]
-  [3] __require(into::Module, mod::Symbol)
-    @ Base ./loading.jl:2542
-  [4] require
-    @ ./loading.jl:2518 [inlined]
-  [5] eval_import_path
-    @ ./module.jl:36 [inlined]
-  [6] eval_import_path_all(at::Module, path::Expr, keyword::String)
-    @ Base ./module.jl:60
-  [7] _eval_using(to::Module, path::Expr)
-    @ Base ./module.jl:137
-  [8] top-level scope
-    @ none:1
-  [9] eval(m::Module, e::Any)
-    @ Core ./boot.jl:489
- [10] exec_options(opts::Base.JLOptions)
-    @ Base ./client.jl:310
- [11] _start()
-    @ Base ./client.jl:577
-
-# Julia 1.14
- [1] require(into::Module, mod::Symbol)
-   @ Base loading.jl:3064 [inlined]
- [2] top-level scope
-   @ none:1
-```
-
-Frames of user code that runs during loading are still shown. Set `JULIA_STACKTRACE_FULL_LOADING=true` to see everything.
-
 ## A new stack unwinder
 *Gabriel Baraldi*, *Cody Tapscott*
 
