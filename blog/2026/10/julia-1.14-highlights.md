@@ -203,7 +203,9 @@ The heap part of the system image now lives in its own file, `lib/julia/sys.ji`,
 ## Keyboard controls for precompilation
 *Ian Butterworth*
 
-Precompilation can now be controlled from the keyboard while it runs: `c` cancels it, `v` shows what each worker is doing, and `?` lists the other keys. When precompiling from Pkg, `d` sends it to the background and gives the prompt back, and `pkg> precompile --monitor` brings it to the foreground again.
+Precompilation can now be controlled from the keyboard while it runs: `c` cancels it, `v` shows what each worker is doing, and `?` lists the other keys.
+
+When precompiling from Pkg, `d` sends it to the background and gives the prompt back, so packages that have already finished can be loaded and used. Loading a package that is still precompiling dips back into the job until that package is ready, then leaves the rest running in the background. `pkg> precompile --monitor` brings the whole job back to the foreground.
 
 `using A, B, C` in the REPL now also precompiles all of the packages in one parallel session, instead of one after the other.
 
