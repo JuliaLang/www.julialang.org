@@ -321,7 +321,7 @@ As an example, here is a 2D stencil kernel, a simple summation loop, and a scrip
 In 1.13 every coverage run recompiles the package code it calls. In 1.14 the first coverage run builds instrumented package images (about a minute for DataFrames and its dependencies) and later runs reuse them.
 
 ## Better stack traces
-*Shuhei Kadowaki*, *Ian Butterworth*
+*Shuhei Kadowaki*
 
 Inlined frames now show full method signatures:
 
