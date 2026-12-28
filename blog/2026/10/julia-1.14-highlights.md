@@ -824,6 +824,7 @@ typegroup
         name::String
         edges::Vector{Edge}
     end
+
     struct Edge
         from::Node
         to::Node
