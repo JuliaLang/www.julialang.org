@@ -4,8 +4,6 @@ on:
     branches:
       - main # only trigger deployment upon pushes to main branch
   pull_request:
-    branches:
-      - main
 concurrency:
   group: deploy-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true

@@ -200,6 +200,81 @@ Julia starts 3 to 5 times faster, and each additional Julia process needs about 
 
 The heap part of the system image now lives in its own file, `lib/julia/sys.ji`, next to the compiled code in `sys.so` (`sys.dylib`, `sys.dll`), and the two have to be kept in the same directory.
 
+## Keyboard controls for precompilation
+*Ian Butterworth*
+
+Precompilation can now be controlled from the keyboard while it runs: `c` cancels it gracefully, `v` shows what each worker is doing, and `?` lists the other keys.
+
+When precompiling from Pkg, `d` sends it to the background and gives the prompt back, so packages that have already finished can be loaded and used. Loading a package that is still precompiling dips back into the job until that package is ready, then leaves the rest running in the background. `pkg> precompile --monitor` brings the whole job back to the foreground.
+
+`using A, B, C` in the REPL now also precompiles all of the packages in one parallel session, instead of one after the other.
+
+## Multithreading
+
+### `@threads` for array comprehensions
+*Ian Butterworth*
+
+`Threads.@threads` now works on array comprehensions, so collecting the results of a parallel loop no longer needs a preallocated array:
+
+```julia-repl
+julia> using Base.Threads
+
+julia> @threads [i^2 for i in 1:5]
+5-element Vector{Int64}:
+  1
+  4
+  9
+ 16
+ 25
+```
+
+Filters, element types and multiple dimensions work as well:
+
+```julia
+@threads [i for i in 1:20 if isodd(i)]
+@threads Float64[i for i in 1:3]
+@threads [i * j for i in 1:2, j in 1:3]  # a 2×3 matrix
+```
+
+The results are in the same order as without `@threads`, except with the `:greedy` schedule, which does not guarantee an order.
+
+As an example, take the number of Collatz steps for the first 5 million integers:
+
+```julia
+function collatz(n)
+    steps = 0
+    while n != 1
+        n = iseven(n) ? n >> 1 : 3n + 1
+        steps += 1
+    end
+    return steps
+end
+```
+
+With 8 threads, `[collatz(n) for n in 1:5_000_000]` takes 0.47 s and `@threads [collatz(n) for n in 1:5_000_000]` takes 0.07 s.
+
+### The result type of a task is inferred
+*Jameson Nash*, *Shuhei Kadowaki*
+
+`fetch(::Task)` used to be inferred as `Any`, so code that used the result of a task was not type stable without a type assertion. Inference now keeps track of the code that a task runs, and knows the type that `fetch` returns:
+
+```julia
+function parallel_total(a, b)
+    t = Threads.@spawn sum(a)
+    return sum(b) + fetch(t)
+end
+```
+
+```julia-repl
+# Julia 1.13
+julia> Base.infer_return_type(parallel_total, (Vector{Float64}, Vector{Float64}))
+Any
+
+# Julia 1.14
+julia> Base.infer_return_type(parallel_total, (Vector{Float64}, Vector{Float64}))
+Float64
+```
+
 ## Inference refines field types
 *Shuhei Kadowaki*
 
@@ -231,7 +306,7 @@ so copying the field to a local variable first is still the way to go there.
 ## Faster code coverage
 *Tim Besard*
 
-Coverage now records only whether a line ran by default, which lowers the runtime overhead. Instrumented package images can be reused across processes, and `--code-coverage=@path` restricts tracking to a directory tree.
+Coverage now records only whether a line ran by default, which lowers the runtime overhead. Instrumented package images can be reused across processes. Code that runs in the interpreter, such as the top-level statements of a script, is now tracked too.
 
 As an example, here is a 2D stencil kernel, a simple summation loop, and a script that loads DataFrames.jl and runs a `groupby`, each run with and without `--code-coverage=user` (Apple M4 Pro):
 
@@ -275,6 +350,42 @@ outer([1, 2, 3])
 ```
 
 The `:23` is the column, which [JuliaLowering](#julialowering) adds to stack traces.
+
+Errors raised while loading a package no longer show the internals of the code loading machinery. Here is the stack trace of `julia -e 'using NotAPackageXYZ'`:
+
+```
+# Julia 1.13
+  [1] macro expansion
+    @ ./loading.jl:2559 [inlined]
+  [2] macro expansion
+    @ ./lock.jl:376 [inlined]
+  [3] __require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2542
+  [4] require
+    @ ./loading.jl:2518 [inlined]
+  [5] eval_import_path
+    @ ./module.jl:36 [inlined]
+  [6] eval_import_path_all(at::Module, path::Expr, keyword::String)
+    @ Base ./module.jl:60
+  [7] _eval_using(to::Module, path::Expr)
+    @ Base ./module.jl:137
+  [8] top-level scope
+    @ none:1
+  [9] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+ [10] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:310
+ [11] _start()
+    @ Base ./client.jl:577
+
+# Julia 1.14
+ [1] require(into::Module, mod::Symbol)
+   @ Base loading.jl:3064 [inlined]
+ [2] top-level scope
+   @ none:1
+```
+
+Frames of user code that runs during loading are still shown. Set `JULIA_STACKTRACE_FULL_LOADING=true` to see everything.
 
 ## A new stack unwinder
 *Gabriel Baraldi*, *Cody Tapscott*
@@ -620,6 +731,33 @@ As for speed, the table below shows the time for the resolve step of `Pkg.add` a
 
 The old resolver can still be selected with `JULIA_PKG_RESOLVER=maxsum`.
 
+### Copy packages from another environment
+
+The default environment of a new Julia version starts out empty. `add --from` fills it with the direct dependencies of another environment, resolved afresh for the new Julia version:
+
+```
+(@v1.14) pkg> add --from @v1.13
+```
+
+It also accepts the path of a project file or directory, and is available as `Pkg.add(from="@v1.13")`.
+
+### Comments in `Project.toml` are preserved
+
+Pkg used to delete all comments when it wrote to `Project.toml`. They are now kept by `add`, `rm`, `compat` and the other operations that change the file:
+
+```toml
+[deps]
+# only used for the greeting
+Example = "7876af07-990d-54b4-ab0e-23690620f79a"
+
+[compat]
+Example = "0.5" # see issue #123 before bumping
+```
+
+### Resolve without installing
+
+`add`, `update` and `resolve` accept `--lazy` (`lazy=true` in the API), which updates the project and manifest without installing registered packages. `pkg> instantiate` finishes the job.
+
 ## Continuous integration
 *Tim Besard*, *Ian Butterworth*, *Keno Fischer*, *Kristoffer Carlsson*
 
@@ -674,6 +812,27 @@ ERROR: LoadError: ParseError:
 ```
 
 See the [Editions](https://docs.julialang.org/en/v1.14/manual/editions/) page of the manual for the details and a list of what each edition changes.
+
+### Mutually recursive types
+*Keno Fischer*
+
+A struct could always have fields of its own type, but two structs could not refer to each other, since the first one had to be defined before the second one existed. The usual workaround was an abstract type or an extra type parameter. Types defined in a `typegroup` block can use each other in their fields:
+
+```julia
+typegroup
+    struct Node
+        name::String
+        edges::Vector{Edge}
+    end
+
+    struct Edge
+        from::Node
+        to::Node
+    end
+end
+```
+
+All types of the group are defined together at the end of the block.
 
 ### Labeled blocks and `break` with a value
 *Keno Fischer*

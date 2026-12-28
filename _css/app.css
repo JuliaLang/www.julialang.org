@@ -841,6 +841,9 @@ table {
     margin-bottom: 20px;
     border: 1px solid #dedede;
 }
+.center-table {
+    overflow-x: auto;
+}
 
 table > thead > tr > th,
 table > tbody > tr > th,
