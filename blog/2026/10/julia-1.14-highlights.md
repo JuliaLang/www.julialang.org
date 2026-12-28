@@ -280,9 +280,9 @@ For non-`const` fields of mutable structs, the field could change between the ch
 so copying the field to a local variable first is still the way to go there.
 
 ## Faster code coverage
-*Tim Besard*, *Ian Butterworth*
+*Tim Besard*
 
-Coverage now records only whether a line ran by default, which lowers the runtime overhead. Instrumented package images can be reused across processes, and `--code-coverage=@path` restricts tracking to a directory tree. Code that runs in the interpreter, such as the top-level statements of a script, is now tracked too.
+Coverage now records only whether a line ran by default, which lowers the runtime overhead. Instrumented package images can be reused across processes. Code that runs in the interpreter, such as the top-level statements of a script, is now tracked too.
 
 As an example, here is a 2D stencil kernel, a simple summation loop, and a script that loads DataFrames.jl and runs a `groupby`, each run with and without `--code-coverage=user` (Apple M4 Pro):
 
