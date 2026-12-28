@@ -209,7 +209,9 @@ When precompiling from Pkg, `d` sends it to the background and gives the prompt 
 
 `using A, B, C` in the REPL now also precompiles all of the packages in one parallel session, instead of one after the other.
 
-## `@threads` for array comprehensions
+## Multithreading
+
+### `@threads` for array comprehensions
 *Ian Butterworth*
 
 `Threads.@threads` now works on array comprehensions, so collecting the results of a parallel loop no longer needs a preallocated array:
@@ -250,6 +252,28 @@ end
 ```
 
 With 8 threads, `[collatz(n) for n in 1:5_000_000]` takes 0.47 s and `@threads [collatz(n) for n in 1:5_000_000]` takes 0.07 s.
+
+### The result type of a task is inferred
+*Jameson Nash*, *Shuhei Kadowaki*
+
+`fetch(::Task)` used to be inferred as `Any`, so code that used the result of a task was not type stable without a type assertion. Inference now keeps track of the code that a task runs, and knows the type that `fetch` returns:
+
+```julia
+function parallel_total(a, b)
+    t = Threads.@spawn sum(a)
+    return sum(b) + fetch(t)
+end
+```
+
+```julia-repl
+# Julia 1.13
+julia> Base.infer_return_type(parallel_total, (Vector{Float64}, Vector{Float64}))
+Any
+
+# Julia 1.14
+julia> Base.infer_return_type(parallel_total, (Vector{Float64}, Vector{Float64}))
+Float64
+```
 
 ## Inference refines field types
 *Shuhei Kadowaki*
@@ -788,6 +812,26 @@ ERROR: LoadError: ParseError:
 ```
 
 See the [Editions](https://docs.julialang.org/en/v1.14/manual/editions/) page of the manual for the details and a list of what each edition changes.
+
+### Mutually recursive types
+*Keno Fischer*
+
+A struct could always have fields of its own type, but two structs could not refer to each other, since the first one had to be defined before the second one existed. The usual workaround was an abstract type or an extra type parameter. Types defined in a `typegroup` block can use each other in their fields:
+
+```julia
+typegroup
+    struct Node
+        name::String
+        edges::Vector{Edge}
+    end
+    struct Edge
+        from::Node
+        to::Node
+    end
+end
+```
+
+All types of the group are defined together at the end of the block.
 
 ### Labeled blocks and `break` with a value
 *Keno Fischer*
