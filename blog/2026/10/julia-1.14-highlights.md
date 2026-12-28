@@ -200,10 +200,10 @@ Julia starts 3 to 5 times faster, and each additional Julia process needs about 
 
 The heap part of the system image now lives in its own file, `lib/julia/sys.ji`, next to the compiled code in `sys.so` (`sys.dylib`, `sys.dll`), and the two have to be kept in the same directory.
 
-## Background precompilation
+## Keyboard controls for precompilation
 *Ian Butterworth*
 
-Precompilation now runs in a background task that can be controlled from the keyboard: `c` cancels it, `v` shows what each worker is doing, and `?` lists the other keys. When precompiling from Pkg, `d` detaches and gives the prompt back while the work continues, and `pkg> precompile --monitor` attaches again.
+Precompilation can now be controlled from the keyboard while it runs: `c` cancels it, `v` shows what each worker is doing, and `?` lists the other keys. When precompiling from Pkg, `d` sends it to the background and gives the prompt back, and `pkg> precompile --monitor` brings it to the foreground again.
 
 `using A, B, C` in the REPL now also precompiles all of the packages in one parallel session, instead of one after the other.
 
