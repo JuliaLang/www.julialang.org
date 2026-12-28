@@ -200,29 +200,12 @@ Julia starts 3 to 5 times faster, and each additional Julia process needs about 
 
 The heap part of the system image now lives in its own file, `lib/julia/sys.ji`, next to the compiled code in `sys.so` (`sys.dylib`, `sys.dll`), and the two have to be kept in the same directory.
 
-## Package precompilation
+## Background precompilation
 *Ian Butterworth*
 
-Precompilation now runs in a background task and can be controlled from the keyboard while it is running. Pressing `?` lists the keys:
+Precompilation now runs in a background task that can be controlled from the keyboard: `c` cancels it, `v` shows what each worker is doing, and `?` lists the other keys. When precompiling from Pkg, `d` detaches and gives the prompt back while the work continues, and `pkg> precompile --monitor` attaches again.
 
-```
-  Keyboard shortcuts:
-    c       Cancel precompilation via killing subprocesses (press Enter to confirm)
-    d/q/]   Detach (precompilation continues in background)
-    i       Send profiling signal to subprocesses (press Enter to confirm)
-    v       Toggle verbose mode (show elapsed time, PID, CPU% and memory for each worker)
-    Ctrl-C  Interrupt (sends SIGINT, shows output)
-    ?/h     Show this help
-```
-
-Detaching is possible when precompiling from Pkg. It gives the prompt back while the work continues, and `pkg> precompile --monitor` attaches to it again. Loading a package in the meantime adds it to the running job and waits only for that package.
-
-Some other changes to precompilation:
-
-- The worker processes and the LLVM threads that they start now share one CPU budget. Previously, many large packages compiling at once could oversubscribe the machine, while cores sat idle when only a few were left. Precompiling GLMakie and Plots with their dependencies went from 193 s to 182 s with this change on a 6-core M2 MacBook. The budget can be set with `JULIA_PRECOMPILE_THREADS`.
-- `using A, B, C` in the REPL precompiles all of the packages, and the extensions they make loadable, in one parallel session instead of one session per package.
-- When loading a package triggers precompilation for a reason that you can do something about, the output says so, for example that a dependency is already loaded at a different version than the one in the manifest.
-- When a package fails to precompile, the packages that depend on it are skipped instead of each failing with its own error.
+`using A, B, C` in the REPL now also precompiles all of the packages in one parallel session, instead of one after the other.
 
 ## `@threads` for array comprehensions
 *Ian Butterworth*
