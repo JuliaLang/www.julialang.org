@@ -1,0 +1,550 @@
+/* Getting started: pick a few packages */
+
+.gs {
+  --gs-accent: #005bc0;
+  --gs-ok: #389826;
+  --gs-muted: #59636e;
+  --gs-soft: #f6f8fa;
+  --gs-border: #d1d9e0;
+  --gs-radius: 6px;
+  --gs-blue: #4063D8;
+  --gs-green: #389826;
+  --gs-purple: #9558B2;
+  --gs-red: #CB3C33;
+  --gs-term-bg: #14141f;
+  --gs-term-fg: #e6e6ef;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+[data-theme="dark"] .gs {
+  --gs-accent: var(--dm-link);
+  --gs-ok: #5ec44a;
+  --gs-muted: var(--dm-text-muted);
+  --gs-soft: var(--dm-bg-surface);
+  --gs-border: var(--dm-border);
+  --gs-blue: #7b93ff;
+  --gs-green: #5ec44a;
+  --gs-purple: #c08ae0;
+  --gs-red: #f06b62;
+  --gs-term-bg: #0c0c16;
+}
+
+.gs code,
+.gs kbd {
+  font-family: 'JuliaMono', Monaco, Consolas, monospace;
+}
+
+.gs kbd {
+  font-size: 0.8em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--gs-border);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+.gs-prereq,
+.gs-shortcut,
+.gs-sub,
+.gs-when,
+.gs-tool-desc,
+.gs-out-note,
+.gs-mix-note,
+.gs-next,
+.gs-pkgs li,
+.gs-rows li,
+.gs-from span {
+  color: var(--gs-muted);
+}
+
+/* Intro and steps */
+
+.gs-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+  padding: 0.5rem 0 1.75rem;
+}
+
+/* Terminal look, shared by the hero and the DocBrowser preview */
+
+.gs-term {
+  background: var(--gs-term-bg);
+  color: var(--gs-term-fg);
+  border-radius: var(--gs-radius);
+}
+
+.gs .gs-term-body {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 5.4em;
+}
+
+.gs-p-julia { color: #5ec44a; font-weight: 700; }
+.gs-term .gs-p-pkg { color: #7b93ff; }
+.gs-dim { color: #8b8ba3; }
+
+.gs-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  background: var(--gs-term-fg);
+  animation: gs-blink 1s steps(1) infinite;
+}
+
+@keyframes gs-blink {
+  50% { opacity: 0; }
+}
+
+.gs-lede {
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+.gs-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.gs-steps li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  background: var(--gs-soft);
+  border-radius: var(--gs-radius);
+}
+
+.gs-step-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--gs-blue);
+  color: #fff;
+  font-weight: 700;
+}
+.gs-steps li:nth-child(2) .gs-step-n { background: var(--gs-green); }
+.gs-steps li:nth-child(3) .gs-step-n { background: var(--gs-purple); }
+[data-theme="dark"] .gs-step-n { color: #12122a; }
+
+.gs-shortcut {
+  margin-bottom: 2.5rem;
+}
+
+/* Sections */
+
+.gs-section {
+  margin-bottom: 3rem;
+  scroll-margin-top: 1rem;
+}
+
+.gs-h2 {
+  margin-bottom: 0.4rem;
+}
+
+.gs-sub {
+  max-width: 46rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Toolbelt */
+
+.gs-belt {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.gs-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.gs-tool {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.6rem;
+  row-gap: 0.25rem;
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius);
+  cursor: pointer;
+}
+
+.gs-tool:has(input:checked) {
+  border-color: var(--kit);
+}
+
+.gs-tool-wide {
+  grid-column: 1 / -1;
+}
+
+.gs-tool input {
+  grid-row: span 2;
+  margin-top: 0.3rem;
+  accent-color: var(--kit);
+}
+
+.gs-tool-top {
+  font-weight: 700;
+}
+
+.gs-tool-desc {
+  font-size: 0.925rem;
+}
+.gs-tool-desc code { white-space: nowrap; }
+
+/* DocBrowser preview: its three panes in a small terminal */
+
+.gs-mini-browser {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.8fr;
+  margin-top: 0.4rem;
+  background: var(--gs-term-bg);
+  color: var(--gs-term-fg);
+  border-radius: var(--gs-radius);
+  font-family: 'JuliaMono', Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  overflow: hidden;
+}
+
+.gs-mb-pane {
+  padding: 0.55rem 0.7rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.gs-mb-pane:last-child { border-right: 0; }
+
+.gs-mb-pane b {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #7b93ff;
+}
+
+.gs-mb-pane u {
+  text-decoration: none;
+  background: #e6e6ef;
+  color: #14141f;
+  font-weight: 700;
+}
+
+.gs-mb-pane em {
+  font-style: normal;
+  color: #5ec44a;
+}
+.gs-mb-pane u em { color: inherit; }
+
+.gs-mb-doc { white-space: normal; }
+.gs-mb-doc strong { color: #f0c674; }
+
+.gs-belt-out {
+  padding: 1rem 1.1rem;
+  background: var(--gs-soft);
+  border-radius: var(--gs-radius);
+}
+
+.gs-out-label {
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+}
+.gs-out-label:not(:first-child) {
+  margin-top: 1rem;
+}
+
+.gs-out-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* Copyable add lines */
+
+.gs-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.35rem 0.35rem 0.75rem;
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius);
+}
+
+.gs-add code {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  overflow-wrap: anywhere;
+}
+
+.gs-p-pkg,
+.gs-pill::before {
+  color: var(--gs-accent);
+  font-weight: 700;
+}
+
+.gs-copy,
+.gs-pill {
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.gs-copy:hover,
+.gs-pill:hover {
+  border-color: var(--kit, var(--gs-accent));
+}
+
+.gs-copy {
+  flex: none;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.gs-pill {
+  justify-self: start;
+  padding: 0.15rem 0.55rem;
+  font-family: 'JuliaMono', Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  text-align: left;
+}
+.gs-pill::before {
+  content: "pkg> ";
+}
+
+.gs-copy.is-done,
+.gs-pill.is-done {
+  border-color: var(--gs-ok);
+  color: var(--gs-ok);
+}
+.gs-pill.is-done::before { content: ""; }
+
+/* Editors and notebooks under the toolbelt */
+
+.gs-where {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.gs-where-label {
+  margin: 0;
+  align-self: center;
+  font-weight: 700;
+}
+
+.gs-where-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius);
+  text-decoration: none;
+}
+.gs-where-link:hover {
+  border-color: var(--gs-accent);
+}
+.gs-where-link span {
+  font-size: 0.875rem;
+  color: var(--gs-muted);
+}
+
+/* Cards for each kind of work */
+
+.gs-kits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: 1.25rem;
+}
+
+.gs-kit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.1rem 1.2rem 0.9rem;
+  border: 1px solid var(--gs-border);
+  border-top: 4px solid var(--kit);
+  border-radius: var(--gs-radius);
+  scroll-margin-top: 1rem;
+}
+
+.gs-kit-more {
+  align-self: start;
+  background: var(--gs-soft);
+  border-color: transparent;
+}
+
+.gs-kit h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.gs-when {
+  margin: 0.2rem 0 0;
+}
+
+.gs-rows,
+.gs-pkgs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+  font-size: 0.95rem;
+}
+
+.gs-rows li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.35rem;
+}
+
+.gs-rows li > div,
+.gs-rows li > .gs-pill { grid-column: 2; }
+
+.gs-verb {
+  grid-row: span 2;
+  padding-top: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--kit);
+}
+
+.gs-rows a,
+.gs-pkgs a,
+.gs-from a {
+  font-weight: 600;
+}
+
+.gs-pkgs a {
+  display: block;
+}
+
+.gs-next {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+  margin: 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--gs-border);
+  font-size: 0.875rem;
+}
+.gs-next dt { font-weight: 600; }
+.gs-next dd { margin: 0; }
+
+.gs-example {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--gs-border);
+}
+.gs-example summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--kit);
+}
+.gs-example pre {
+  margin: 0.5rem 0 0.2rem;
+}
+
+.gs-from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1.25rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--gs-soft);
+  border-radius: var(--gs-radius);
+}
+.gs-from span { flex: 1 1 24rem; }
+
+/* Code blocks */
+
+.gs pre {
+  margin: 0;
+  padding: 0.8em 1em;
+  border-radius: var(--gs-radius);
+  overflow-x: auto;
+}
+
+.gs pre code.hljs {
+  padding: 0;
+  font-size: 0.8rem;
+  background: transparent;
+}
+
+/* Composability */
+
+.gs-mix {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 1.25rem;
+}
+
+.gs-mix-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.6rem;
+}
+
+.gs-mix-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.925rem;
+}
+
+/* Narrow screens */
+
+@media (max-width: 991px) {
+  .gs-hero,
+  .gs-belt,
+  .gs-mix,
+  .gs-where {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-caret { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .gs-steps,
+  .gs-tools,
+  .gs-rows li,
+  .gs-next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gs-verb { grid-row: auto; }
+  .gs-rows li > div,
+  .gs-rows li > .gs-pill { grid-column: 1; }
+  .gs-mini-browser { grid-column: 1 / -1; grid-template-columns: 1fr 1.6fr; }
+  .gs-mini-browser .gs-mb-pane:first-child { display: none; }
+}
